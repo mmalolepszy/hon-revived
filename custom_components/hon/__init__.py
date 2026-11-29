@@ -1,11 +1,15 @@
 import logging
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+import awscrt
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv, aiohttp_client
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from pyhon import Hon
@@ -39,8 +43,34 @@ CONFIG_SCHEMA = vol.Schema(
     extra=vol.ALLOW_EXTRA,
 )
 
+ISSUE_RESTART_REQUIRED = "restart_required"
+
+
+async def check_awscrt_version(hass: HomeAssistant) -> None:
+    # HA upgrades awscrt when installing pyhon after another integration
+    # (e.g. cloud via botocore) has already loaded the old binary
+    loaded = awscrt.__version__
+    installed = await hass.async_add_executor_job(version, "awscrt")
+    if loaded == installed:
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_RESTART_REQUIRED)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_RESTART_REQUIRED,
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key=ISSUE_RESTART_REQUIRED,
+        translation_placeholders={"loaded": loaded, "installed": installed},
+    )
+    raise ConfigEntryError(
+        f"awscrt {installed} was installed while {loaded} was already loaded, "
+        "restart Home Assistant"
+    )
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    await check_awscrt_version(hass)
     session = aiohttp_client.async_get_clientsession(hass)
     if (config_dir := hass.config.config_dir) is None:
         raise ValueError("Missing Config Dir")

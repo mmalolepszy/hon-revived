@@ -1,12 +1,15 @@
 import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from pyhon import log
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.hon import ISSUE_RESTART_REQUIRED, check_awscrt_version
 from custom_components.hon.const import (
     CONF_INTEGRATION,
     CONF_REFRESH_TOKEN,
@@ -39,6 +42,26 @@ async def test_setup_marks_existing_entry(hass: HomeAssistant) -> None:
             CONF_INTEGRATION: INTEGRATION,
         }
         assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_awscrt_upgraded_while_loaded_needs_restart(hass: HomeAssistant) -> None:
+    data = {CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=data[CONF_EMAIL], data=data)
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.hon.awscrt.__version__", "0.31.1"),
+        patch("custom_components.hon.version", return_value="0.36.1"),
+        patch("custom_components.hon.Hon") as hon_class,
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    hon_class.assert_not_called()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED)
+    assert issue is not None
+    assert issue.translation_placeholders == {"loaded": "0.31.1", "installed": "0.36.1"}
+
+    await check_awscrt_version(hass)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED) is None
 
 
 class ListHandler(logging.Handler):
