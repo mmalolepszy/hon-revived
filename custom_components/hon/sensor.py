@@ -1,5 +1,7 @@
 import logging
+from typing import Any
 
+from pyhon.parameter.base import HonParameter
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
@@ -45,6 +47,17 @@ class HonSensorEntity(HonEntity, SensorEntity):
 
     @callback
     def _handle_coordinator_update(self, update: bool = True) -> None:
+        description = self.entity_description
+        if description.value_fn is not None:
+            self._attr_native_value = description.value_fn(self._device)
+        else:
+            self._attr_native_value = self._reported_value()
+        if description.attributes_fn is not None:
+            self._attr_extra_state_attributes = description.attributes_fn(self._device)
+        if update:
+            self.schedule_update_ha_state()
+
+    def _reported_value(self) -> Any:
         value = self._device.get(self.entity_description.key, "")
         if self.entity_description.key == "programName":
             if not (options := self._device.settings.get("startProgram.program")):
@@ -53,11 +66,7 @@ class HonSensorEntity(HonEntity, SensorEntity):
         elif self.entity_description.option_list is not None:
             self._attr_options = list(self.entity_description.option_list.values())
             value = str(get_readable(self.entity_description, value))
-        if not value and self.entity_description.state_class is not None:
-            self._attr_native_value = 0
-        self._attr_native_value = value
-        if update:
-            self.schedule_update_ha_state()
+        return value
 
 
 class HonConfigSensorEntity(HonEntity, SensorEntity):
@@ -66,6 +75,14 @@ class HonConfigSensorEntity(HonEntity, SensorEntity):
     @callback
     def _handle_coordinator_update(self, update: bool = True) -> None:
         sensor = self._device.settings.get(self.entity_description.key, None)
+        if self.entity_description.value_fn is not None:
+            self._attr_native_value = self.entity_description.value_fn(sensor)
+        else:
+            self._attr_native_value = self._setting_value(sensor)
+        if update:
+            self.schedule_update_ha_state()
+
+    def _setting_value(self, sensor: HonParameter | None) -> Any:
         value: float | str
         if self.entity_description.state_class is not None:
             if sensor and sensor.value:
@@ -83,6 +100,4 @@ class HonConfigSensorEntity(HonEntity, SensorEntity):
         if self.entity_description.option_list is not None and not value == 0:
             self._attr_options = list(self.entity_description.option_list.values())
             value = get_readable(self.entity_description, value)
-        self._attr_native_value = value
-        if update:
-            self.schedule_update_ha_state()
+        return value

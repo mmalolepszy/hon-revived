@@ -1,5 +1,9 @@
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
+from pyhon.appliance import HonAppliance
+from pyhon.parameter.base import HonParameter
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorStateClass,
@@ -17,6 +21,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.typing import StateType
 
 from . import const
 from .util import unique_entities
@@ -40,11 +45,14 @@ except ImportError:  # HA < 2026.7
 class HonConfigSensorEntityDescription(SensorEntityDescription):
     entity_category: EntityCategory = EntityCategory.DIAGNOSTIC
     option_list: dict[int, str] | None = None
+    value_fn: Callable[[HonParameter | None], StateType] | None = None
 
 
 @dataclass(frozen=True)
 class HonSensorEntityDescription(SensorEntityDescription):
     option_list: dict[int, str] | None = None
+    value_fn: Callable[[HonAppliance], StateType] | None = None
+    attributes_fn: Callable[[HonAppliance], dict[str, Any]] | None = None
 
 
 SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
