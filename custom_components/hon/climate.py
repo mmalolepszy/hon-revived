@@ -112,7 +112,13 @@ async def async_setup_entry(
     entities = []
     entity: HonClimateEntity | HonACClimateEntity
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
+        zone = wine_cellar.cellar_zone(device)
         for description in CLIMATES.get(device.appliance_type, []):
+            # Two-zone cellar: each zone device gets its own zone's climate
+            if zone is not None and (
+                not zone or description.key != wine_cellar.zone_climate_key(zone)
+            ):
+                continue
             if isinstance(description, HonACClimateEntityDescription):
                 if description.key not in list(device.commands):
                     continue
@@ -451,6 +457,9 @@ class HonClimateEntity(HonEntity, ClimateEntity):
     def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         temp_key = self.entity_description.key.split(".")[-1].replace("Sel", "")
+        if self._wine_cellar:
+            # Not device.get(): it adds a zone suffix the cellar's zone 1 lacks
+            return wine_cellar.measured(self._device, temp_key)
         return self._device.get(temp_key, 0.0)
 
     if not TYPE_CHECKING and not hasattr(ClimateEntity, "native_temperature_unit"):
@@ -475,6 +484,13 @@ class HonClimateEntity(HonEntity, ClimateEntity):
 
     @property
     def hvac_mode(self) -> HVACMode:
+        if self._wine_cellar:
+            if (
+                wine_cellar.whole(wine_cellar.reported(self._device, "onOffStatus"))
+                == 0
+            ):
+                return HVACMode.OFF
+            return self.entity_description.mode
         if self._device.get("onOffStatus") == 0:
             return HVACMode.OFF
         return self.entity_description.mode
