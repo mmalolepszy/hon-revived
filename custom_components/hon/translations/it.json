@@ -866,10 +866,10 @@
                 "name": "Efficienza energetica"
             },
             "det_dust": {
-                "name": "Detersivo in polvere"
+                "name": "Dose consigliata di detersivo in polvere"
             },
             "det_liquid": {
-                "name": "Detersivo liquido"
+                "name": "Dose consigliata di detersivo liquido"
             },
             "errors": {
                 "name": "Errore",
