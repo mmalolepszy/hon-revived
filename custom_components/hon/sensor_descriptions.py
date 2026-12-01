@@ -24,6 +24,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.typing import StateType
 
 from . import const
+from .appliances import wm
 from .util import unique_entities
 
 try:  # HA >= 2026.7
@@ -152,13 +153,17 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             key="startProgram.liquidDetergentDose",
             name="Liquid Detergent Dose",
             icon="mdi:cup-water",
+            native_unit_of_measurement=PERCENTAGE,
             translation_key="det_liquid",
+            value_fn=wm.detergent_dose_percent,
         ),
         HonConfigSensorEntityDescription(
             key="startProgram.powderDetergentDose",
             name="Powder Detergent Dose",
             icon="mdi:cup",
+            native_unit_of_measurement=PERCENTAGE,
             translation_key="det_dust",
+            value_fn=wm.detergent_dose_percent,
         ),
         HonConfigSensorEntityDescription(
             key="startProgram.remainingTime",

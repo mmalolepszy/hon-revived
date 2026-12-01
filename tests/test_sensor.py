@@ -67,8 +67,9 @@ def config_sensor(value_fn: Any = None) -> HonConfigSensorEntity:
     appliance.settings[key] = HonParameterFixed(
         "liquidDetergentDose", {"typology": "fixed", "fixedValue": "3"}, "x"
     )
-    changes = {} if value_fn is None else {"value_fn": value_fn}
-    sensor_description = description(HonConfigSensorEntityDescription, key, **changes)
+    sensor_description = description(
+        HonConfigSensorEntityDescription, key, value_fn=value_fn
+    )
     return entity(HonConfigSensorEntity, appliance, sensor_description)
 
 

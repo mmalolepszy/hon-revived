@@ -899,10 +899,10 @@
                 "name": "Energy efficiency"
             },
             "det_dust": {
-                "name": "Powder detergent"
+                "name": "Suggested powder detergent dose"
             },
             "det_liquid": {
-                "name": "Liquid detergent"
+                "name": "Suggested liquid detergent dose"
             },
             "errors": {
                 "state": {

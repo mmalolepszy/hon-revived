@@ -862,10 +862,10 @@
                 "name": "Efektywność energetyczna"
             },
             "det_dust": {
-                "name": "Proszek"
+                "name": "Sugerowana dawka proszku"
             },
             "det_liquid": {
-                "name": "Płyn"
+                "name": "Sugerowana dawka płynu"
             },
             "errors": {
                 "name": "Błąd"
