@@ -862,10 +862,10 @@
                 "name": "Efektywność energetyczna"
             },
             "det_dust": {
-                "name": "Proszek"
+                "name": "Sugerowana dawka proszku"
             },
             "det_liquid": {
-                "name": "Płyn"
+                "name": "Sugerowana dawka płynu"
             },
             "errors": {
                 "name": "Błąd"
@@ -2235,6 +2235,12 @@
                     "password": "Hasło"
                 }
             }
+        }
+    },
+    "issues": {
+        "restart_required": {
+            "title": "Konflikt wersji bibliotek – uruchom ponownie Home Assistant",
+            "description": "Podczas uruchamiania Home Assistant zaktualizował jedną z bibliotek używanych przez integrację hOn, ale jej poprzednia wersja była już wczytana. Ten konflikt wersji nie pozwala integracji hOn połączyć się z urządzeniami. Uruchom ponownie Home Assistant, aby go usunąć.\n\n(awscrt: {loaded} → {installed})"
         }
     }
 }

@@ -899,10 +899,10 @@
                 "name": "Energy efficiency"
             },
             "det_dust": {
-                "name": "Powder detergent"
+                "name": "Suggested powder detergent dose"
             },
             "det_liquid": {
-                "name": "Liquid detergent"
+                "name": "Suggested liquid detergent dose"
             },
             "errors": {
                 "state": {
@@ -2349,6 +2349,12 @@
                     "password": "Password"
                 }
             }
+        }
+    },
+    "issues": {
+        "restart_required": {
+            "title": "Library version conflict – restart Home Assistant",
+            "description": "While starting, Home Assistant updated a library used by the hOn integration, but its previous version was already loaded. This version conflict prevents the hOn integration from connecting to your appliances. Restart Home Assistant to resolve it.\n\n(awscrt: {loaded} → {installed})"
         }
     }
 }
