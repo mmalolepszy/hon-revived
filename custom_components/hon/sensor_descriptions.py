@@ -56,6 +56,10 @@ class HonSensorEntityDescription(SensorEntityDescription):
     attributes_fn: Callable[[HonAppliance], dict[str, Any]] | None = None
 
 
+def _raw_machine_mode(device: HonAppliance) -> dict[str, Any]:
+    return {"raw_machine_mode": device.get("machMode")}
+
+
 SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
     "WM": (
         HonSensorEntityDescription(
@@ -122,6 +126,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="washing_modes",
             option_list=const.MACH_MODE,
+            attributes_fn=_raw_machine_mode,
         ),
         HonSensorEntityDescription(
             key="errors", name="Error", icon="mdi:math-log", translation_key="errors"
@@ -252,6 +257,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="washing_modes",
             option_list=const.MACH_MODE,
+            attributes_fn=_raw_machine_mode,
         ),
         HonSensorEntityDescription(
             key="errors", name="Error", icon="mdi:math-log", translation_key="errors"
@@ -467,6 +473,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="washing_modes",
             option_list=const.MACH_MODE,
+            attributes_fn=_raw_machine_mode,
         ),
         HonSensorEntityDescription(
             key="errors", name="Error", icon="mdi:math-log", translation_key="errors"
@@ -599,6 +606,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="mach_modes_ac",
             option_list=const.AC_MACH_MODE,
+            attributes_fn=_raw_machine_mode,
         ),
         HonSensorEntityDescription(
             key="compressorFrequency",
@@ -697,6 +705,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
         HonSensorEntityDescription(
             key="machMode",
             name="Mach Mode",
+            attributes_fn=_raw_machine_mode,
         ),
         HonSensorEntityDescription(
             key="onOffStatus",
