@@ -13,12 +13,18 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable
 
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from pyhon.appliance import HonAppliance
 from pyhon.commands import HonCommand
 from pyhon.parameter.fixed import HonParameterFixed
 from pyhon.parameter.range import HonParameterRange
+
+from .appliances.base import appliance_device_info
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -115,6 +121,30 @@ def stale_unique_ids(device: HonAppliance) -> list[str]:
         other = [zone_climate_key(z) for z in (1, 2) if z != zone]
         suffixes = (*_STALE_ZONE, *other)
     return [f"{device.unique_id}{suffix}" for suffix in suffixes]
+
+
+@callback
+def async_prepare_devices(
+    hass: HomeAssistant, entry: ConfigEntry, appliances: list[HonAppliance]
+) -> None:
+    """Two-zone cellars: register the base devices before their zone devices
+    (child devices need their parent registered) and remove the entities each
+    device no longer creates."""
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    for device in appliances:
+        if (zone := cellar_zone(device)) is None:
+            continue
+        if zone == 0:
+            device_registry.async_get_or_create(
+                config_entry_id=entry.entry_id, **appliance_device_info(device)
+            )
+        for unique_id in stale_unique_ids(device):
+            for platform in ("climate", "sensor", "light", "switch"):
+                if entity_id := entity_registry.async_get_entity_id(
+                    platform, DOMAIN, unique_id
+                ):
+                    entity_registry.async_remove(entity_id)
 
 
 def reported(device: HonAppliance, key: str) -> float | str | None:
