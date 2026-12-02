@@ -49,6 +49,14 @@ class HonConfigSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[HonParameter | None], StateType] | None = None
 
 
+def _raw_program_code(device: HonAppliance) -> dict[str, Any]:
+    return {"raw_program_code": device.get("prCode")}
+
+
+def _raw_program_phase(device: HonAppliance) -> dict[str, Any]:
+    return {"raw_program_phase": device.get("prPhase")}
+
+
 @dataclass(frozen=True)
 class HonSensorEntityDescription(SensorEntityDescription):
     option_list: dict[int, str] | None = None
@@ -69,6 +77,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="program_phases_wm",
             option_list=const.WASHING_PR_PHASE,
+            attributes_fn=_raw_program_phase,
         ),
         HonSensorEntityDescription(
             key="totalElectricityUsed",
@@ -208,6 +217,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_wm",
+            attributes_fn=_raw_program_code,
         ),
         HonSensorEntityDescription(
             key="steamLevel",
@@ -284,6 +294,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_td",
+            attributes_fn=_raw_program_code,
         ),
         HonSensorEntityDescription(
             key="prPhase",
@@ -292,6 +303,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="program_phases_td",
             option_list=const.TUMBLE_DRYER_PR_PHASE,
+            attributes_fn=_raw_program_phase,
         ),
         HonSensorEntityDescription(
             key="dryLevel",
@@ -362,6 +374,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_ov",
+            attributes_fn=_raw_program_code,
         ),
         HonSensorEntityDescription(
             key="tempEmployedProbe1",
@@ -419,6 +432,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_ih",
+            attributes_fn=_raw_program_code,
         ),
     ),
     "DW": (
@@ -493,6 +507,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             device_class=SensorDeviceClass.ENUM,
             translation_key="program_phases_dw",
             option_list=const.DISHWASHER_PR_PHASE,
+            attributes_fn=_raw_program_phase,
         ),
         HonSensorEntityDescription(
             key="programName",
@@ -500,6 +515,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_dw",
+            attributes_fn=_raw_program_code,
         ),
         HonSensorEntityDescription(
             key="currentElectricityUsed",
@@ -800,6 +816,7 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
             icon="mdi:play",
             device_class=SensorDeviceClass.ENUM,
             translation_key="programs_wc",
+            attributes_fn=_raw_program_code,
         ),
     ),
     "AP": (
