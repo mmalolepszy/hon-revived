@@ -2,6 +2,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
 from pyhon.parameter.fixed import HonParameterFixed
 
 from custom_components.hon.const import DOMAIN
@@ -59,6 +60,51 @@ def test_sensor_attributes_fn_sets_state_attributes() -> None:
     )
     assert sensor.native_value == 42
     assert sensor.extra_state_attributes == {"raw": 7}
+
+
+RAW_CODES = [
+    *(
+        (profile, "machMode", "machMode", "raw_machine_mode")
+        for profile in ("WM", "WD", "TD", "DW", "AC", "HO")
+    ),
+    *(
+        (profile, "programName", "prCode", "raw_program_code")
+        for profile in ("WM", "WD", "TD", "OV", "IH", "DW", "WC")
+    ),
+    *(
+        (profile, "prPhase", "prPhase", "raw_program_phase")
+        for profile in ("WM", "WD", "TD", "DW")
+    ),
+]
+
+
+@pytest.mark.parametrize(("profile", "key", "code", "attribute"), RAW_CODES)
+def test_sensor_raw_code_attribute_follows_updates(
+    profile: str, key: str, code: str, attribute: str
+) -> None:
+    sensor_description = next(
+        description
+        for description in SENSORS[profile]
+        if isinstance(description, HonSensorEntityDescription)
+        and description.key == key
+    )
+    attributes = {key: 1, code: 1}
+    appliance = device()
+    appliance.get = attributes.get
+    appliance.settings["startProgram.program"] = SimpleNamespace(values=["cotton"])
+    sensor = entity(HonSensorEntity, appliance, sensor_description)
+    assert sensor.extra_state_attributes == {attribute: 1}
+    attributes[code] = 7
+    sensor._handle_coordinator_update(update=False)  # pylint: disable=protected-access
+    assert sensor.extra_state_attributes == {attribute: 7}
+
+
+def test_air_conditioner_program_sensor_has_no_raw_code() -> None:
+    # None of the air conditioners in hon-test-data reports prCode
+    sensor_description = next(
+        description for description in SENSORS["AC"] if description.key == "programName"
+    )
+    assert sensor_description.attributes_fn is None
 
 
 def config_sensor(value_fn: Any = None) -> HonConfigSensorEntity:

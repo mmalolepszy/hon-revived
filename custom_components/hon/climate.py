@@ -485,15 +485,12 @@ class HonClimateEntity(HonEntity, ClimateEntity):
     @property
     def hvac_mode(self) -> HVACMode:
         if self._wine_cellar:
-            if (
-                wine_cellar.whole(wine_cellar.reported(self._device, "onOffStatus"))
-                == 0
-            ):
-                return HVACMode.OFF
-            return self.entity_description.mode
-        if self._device.get("onOffStatus") == 0:
-            return HVACMode.OFF
-        return self.entity_description.mode
+            on_off = wine_cellar.whole(
+                wine_cellar.reported(self._device, "onOffStatus")
+            )
+        else:
+            on_off = self._device.get("onOffStatus")
+        return HVACMode.OFF if on_off == 0 else self.entity_description.mode
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         if len(self.hvac_modes) <= 1 or self._wine_cellar:

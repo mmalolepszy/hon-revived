@@ -78,13 +78,9 @@ class HonEntity(CoordinatorEntity[DataUpdateCoordinator[dict[str, Any]]]):
         if ChildDeviceInfo is None or not wine_cellar.cellar_zone(self._device):
             return None
         identifier = (DOMAIN, self._device.unique_id.rsplit("_z", 1)[0])
-        registry = dr.async_get(self._hass)
-        if hasattr(registry, "async_get_device_by_identifier"):
-            parent = registry.async_get_device_by_identifier(
-                identifier, self._entry.entry_id
-            )
-        else:
-            parent = registry.async_get_device(identifiers={identifier})
+        parent = dr.async_get(self._hass).async_get_device_by_identifier(
+            identifier, self._entry.entry_id
+        )
         return parent.id if parent else None
 
     @callback

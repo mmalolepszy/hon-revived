@@ -49,14 +49,6 @@ class HonConfigSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[HonParameter | None], StateType] | None = None
 
 
-def _raw_program_code(device: HonAppliance) -> dict[str, Any]:
-    return {"raw_program_code": device.get("prCode")}
-
-
-def _raw_program_phase(device: HonAppliance) -> dict[str, Any]:
-    return {"raw_program_phase": device.get("prPhase")}
-
-
 @dataclass(frozen=True)
 class HonSensorEntityDescription(SensorEntityDescription):
     option_list: dict[int, str] | None = None
@@ -65,8 +57,14 @@ class HonSensorEntityDescription(SensorEntityDescription):
     options_fn: Callable[[HonAppliance], list[str]] | None = None
 
 
-def _raw_machine_mode(device: HonAppliance) -> dict[str, Any]:
-    return {"raw_machine_mode": device.get("machMode")}
+def _raw_code(key: str, name: str) -> Callable[[HonAppliance], dict[str, Any]]:
+    """attributes_fn exposing the appliance's raw code next to the mapped state."""
+    return lambda device: {name: device.get(key)}
+
+
+_raw_machine_mode = _raw_code("machMode", "raw_machine_mode")
+_raw_program_code = _raw_code("prCode", "raw_program_code")
+_raw_program_phase = _raw_code("prPhase", "raw_program_phase")
 
 
 SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
