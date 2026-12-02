@@ -23,7 +23,7 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.typing import StateType
 
-from . import const
+from . import const, wine_cellar
 from .appliances import wm
 from .util import unique_entities
 
@@ -62,6 +62,7 @@ class HonSensorEntityDescription(SensorEntityDescription):
     option_list: dict[int, str] | None = None
     value_fn: Callable[[HonAppliance], StateType] | None = None
     attributes_fn: Callable[[HonAppliance], dict[str, Any]] | None = None
+    options_fn: Callable[[HonAppliance], list[str]] | None = None
 
 
 def _raw_machine_mode(device: HonAppliance) -> dict[str, Any]:
@@ -935,3 +936,63 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
     ),
 }
 SENSORS["WD"] = unique_entities(SENSORS["WM"], SENSORS["TD"])
+
+
+def wine_cellar_zone_sensors(zone: int) -> tuple[HonSensorEntityDescription, ...]:
+    """Sensors of a two-zone wine cellar's zone device (pyhon zone 1 or 2).
+
+    The keys are the same for both zones, so the unique IDs only differ by the
+    zone device; each value is read from that zone's parameter.
+    """
+    return (
+        HonSensorEntityDescription(
+            key="temp",
+            name="Temperature",
+            icon="mdi:thermometer",
+            state_class=SensorStateClass.MEASUREMENT,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            translation_key="temperature",
+            value_fn=wine_cellar.zone_value(zone, "temp"),
+        ),
+        HonSensorEntityDescription(
+            key="tempSel",
+            name="Selected Temperature",
+            icon="mdi:thermometer",
+            state_class=SensorStateClass.MEASUREMENT,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            translation_key="target_temperature",
+            value_fn=wine_cellar.zone_value(zone, "tempSel"),
+        ),
+        HonSensorEntityDescription(
+            key="humidity",
+            name="Humidity",
+            icon="mdi:water-percent",
+            device_class=SensorDeviceClass.HUMIDITY,
+            native_unit_of_measurement=PERCENTAGE,
+            state_class=SensorStateClass.MEASUREMENT,
+            translation_key="humidity",
+            value_fn=wine_cellar.zone_value(zone, "humidity"),
+        ),
+        HonSensorEntityDescription(
+            key="prCode",
+            name="Program",
+            icon="mdi:play",
+            device_class=SensorDeviceClass.ENUM,
+            translation_key="programs_wc",
+            value_fn=wine_cellar.zone_program_value(zone),
+            options_fn=wine_cellar.program_names,
+        ),
+    )
+
+
+def wine_cellar_sensors(zone: int) -> tuple[SensorEntityDescription, ...]:
+    """Sensors of a two-zone wine cellar device: base (zone 0) or zone."""
+    if zone:
+        return wine_cellar_zone_sensors(zone)
+    return tuple(
+        description
+        for description in SENSORS["WC"]
+        if description.key in ("errors", "tempEnv")
+    )

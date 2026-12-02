@@ -11,7 +11,7 @@ range fits; targets no program accepts are rejected before sending.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Callable
 
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -35,6 +35,88 @@ def is_wine_cellar(device: HonAppliance) -> bool:
     return getattr(device, "appliance_type", None) == WINE_CELLAR
 
 
+def cellar_zone(device: HonAppliance) -> int | None:
+    """0 for a two-zone cellar's base device, 1 or 2 for its zone devices.
+
+    pyhon adds a device per zone (``device.zone``) next to the base one. Its
+    ``device.get()`` appends ``Z<zone>`` to every key, which suits hobs but not
+    wine cellars: zone 1 parameters have no suffix (``temp``, ``tempSel``,
+    ``prCode``) except ``humidityZ1``. Zone entities read the reported values
+    directly instead (``zone_parameter``). None for any other appliance.
+    """
+    if not is_wine_cellar(device):
+        return None
+    try:
+        zones = int(device.info.get("zone", 0))
+    except (TypeError, ValueError):
+        return None
+    if zones < 2:
+        return None
+    return int(device.zone)
+
+
+def zone_parameter(zone: int, key: str) -> str:
+    """The cellar parameter of a zone: tempSel -> tempSel (zone 1), tempSelZ2."""
+    if key == "humidity":
+        return f"humidityZ{zone}"
+    return key if zone == 1 else f"{key}Z{zone}"
+
+
+def zone_climate_key(zone: int) -> str:
+    return f"settings.{zone_parameter(zone, 'tempSel')}"
+
+
+def zone_value(zone: int, key: str) -> Callable[[HonAppliance], float | str | None]:
+    """value_fn for a zone device sensor: the zone's reported parameter."""
+
+    def value(device: HonAppliance) -> float | str | None:
+        return reported(device, zone_parameter(zone, key))
+
+    return value
+
+
+def zone_program_value(zone: int) -> Callable[[HonAppliance], str | None]:
+    """value_fn for a zone device program sensor."""
+
+    def value(device: HonAppliance) -> str | None:
+        return zone_program(device, zone_climate_key(zone))
+
+    return value
+
+
+def program_names(device: HonAppliance) -> list[str]:
+    return list(_programs(device))
+
+
+# Entities a two-zone cellar no longer creates, by unique ID suffix: on the
+# base device the per-zone ones (now on the zone devices), on the zone devices
+# what belongs to the base device or the other zone.
+_STALE_BASE = (
+    "settings.tempSel",
+    "settings.tempSelZ2",
+    "temp",
+    "tempSel",
+    "tempZ2",
+    "tempSelZ2",
+    "humidityZ1",
+    "humidityZ2",
+    "programName",
+)
+_STALE_ZONE = ("settings.lightStatus", "sabbathStatus")
+
+
+def stale_unique_ids(device: HonAppliance) -> list[str]:
+    """Unique IDs of entities this two-zone cellar device no longer creates."""
+    if (zone := cellar_zone(device)) is None:
+        return []
+    if zone == 0:
+        suffixes: tuple[str, ...] = _STALE_BASE
+    else:
+        other = [zone_climate_key(z) for z in (1, 2) if z != zone]
+        suffixes = (*_STALE_ZONE, *other)
+    return [f"{device.unique_id}{suffix}" for suffix in suffixes]
+
+
 def reported(device: HonAppliance, key: str) -> float | str | None:
     """Value the appliance reported (never a command default)."""
     attribute = device.attributes.get("parameters", {}).get(key)
@@ -42,6 +124,14 @@ def reported(device: HonAppliance, key: str) -> float | str | None:
         return None
     value: float | str = attribute.value
     return value
+
+
+def measured(device: HonAppliance, key: str) -> float | None:
+    """Reported value as a float (temperatures keep their decimal)."""
+    try:
+        return float(str(reported(device, key)).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
 
 
 def whole(value: Any) -> int | None:

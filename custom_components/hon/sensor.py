@@ -1,17 +1,20 @@
 import logging
+from collections.abc import Iterable
 from typing import Any
 
 from pyhon.parameter.base import HonParameter
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 
+from . import wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
 from .sensor_descriptions import (
     SENSORS,
+    wine_cellar_sensors,
     HonConfigSensorEntityDescription,
     HonSensorEntityDescription,
 )
@@ -26,9 +29,18 @@ async def async_setup_entry(
     entities = []
     entity: HonSensorEntity | HonConfigSensorEntity
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
-        for description in SENSORS.get(device.appliance_type, []):
+        descriptions: Iterable[SensorEntityDescription]
+        if (zone := wine_cellar.cellar_zone(device)) is not None:
+            descriptions = wine_cellar_sensors(zone)
+        else:
+            descriptions = SENSORS.get(device.appliance_type, [])
+        for description in descriptions:
             if isinstance(description, HonSensorEntityDescription):
-                if device.get(description.key) is None:
+                if zone:
+                    parameter = wine_cellar.zone_parameter(zone, description.key)
+                    if wine_cellar.reported(device, parameter) is None:
+                        continue
+                elif device.get(description.key) is None:
                     continue
                 entity = HonSensorEntity(hass, entry, device, description)
             elif isinstance(description, HonConfigSensorEntityDescription):
@@ -48,6 +60,8 @@ class HonSensorEntity(HonEntity, SensorEntity):
     @callback
     def _handle_coordinator_update(self, update: bool = True) -> None:
         description = self.entity_description
+        if description.options_fn is not None:
+            self._attr_options = description.options_fn(self._device)
         if description.value_fn is not None:
             self._attr_native_value = description.value_fn(self._device)
         else:

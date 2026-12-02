@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from pyhon.appliance import HonAppliance
 from pyhon.parameter.range import HonParameterRange
 
+from . import wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
 
@@ -57,6 +58,8 @@ async def async_setup_entry(
 ) -> None:
     entities = []
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
+        if wine_cellar.cellar_zone(device):
+            continue  # the light belongs to a two-zone cellar's base device
         for description in LIGHTS.get(device.appliance_type, []):
             if (
                 description.key not in device.available_settings

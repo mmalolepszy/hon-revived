@@ -99,3 +99,15 @@ def entity_id(hass: HomeAssistant, platform: str, unique_id: str) -> str:
     )
     assert result, unique_id
     return result
+
+
+def zone_entity_id(
+    hass: HomeAssistant, platform: str, zone: int, unique_id: str
+) -> str:
+    """Entity of a zone device (pyhon zone 1 or 2) with this unique-id suffix."""
+    return entity_id(hass, platform, f"_z{zone}{unique_id}")
+
+
+def climate_id(hass: HomeAssistant, key: str) -> str:
+    """A cellar zone's climate, on its zone device: settings.tempSel is zone 1."""
+    return zone_entity_id(hass, "climate", 2 if key.endswith("Z2") else 1, key)
