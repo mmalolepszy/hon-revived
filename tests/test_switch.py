@@ -145,3 +145,19 @@ async def test_fixed_setting_changes_without_opt_in() -> None:
     assert switch.available is True
     await switch.async_turn_on()
     assert setting.value == "1"
+
+
+def test_washer_dryer_offers_dry_after_wash_only_when_adjustable() -> None:
+    by_type = {
+        appliance_type: {
+            description.key: description
+            for description in SWITCHES[appliance_type]
+            if isinstance(description, HonConfigSwitchEntityDescription)
+        }
+        for appliance_type in ("WM", "WD")
+    }
+    dry_after_wash = by_type["WD"]["startProgram.dryProgFlag"]
+    assert dry_after_wash.translation_key == "dry_after_wash"
+    # fixed 1 in drying programs and 0 in wool/silk/delicates: never override
+    assert dry_after_wash.only_when_adjustable is True
+    assert "startProgram.dryProgFlag" not in by_type["WM"]

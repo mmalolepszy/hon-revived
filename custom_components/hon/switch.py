@@ -239,6 +239,17 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             turn_off_key="resumeProgram",
             translation_key="pause",
         ),
+        HonConfigSwitchEntityDescription(
+            # Washer dryers dry after a washing program only when startProgram
+            # carries dryProgFlag=1. Washing programs let it be 0 or 1 (default
+            # 0); drying programs fix it at 1 and wool, silk, delicates or
+            # Autoclean at 0, so the switch is only offered when adjustable.
+            key="startProgram.dryProgFlag",
+            name="Dry After Wash",
+            icon="mdi:tumble-dryer",
+            translation_key="dry_after_wash",
+            only_when_adjustable=True,
+        ),
     ),
     "DW": (
         HonControlSwitchEntityDescription(
