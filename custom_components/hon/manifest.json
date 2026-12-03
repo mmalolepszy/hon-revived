@@ -11,7 +11,7 @@
   "issue_tracker": "https://github.com/mmalolepszy/hon-revived/issues",
   "loggers": ["pyhon_ha"],
   "requirements": [
-    "pyhon-revived==0.20.1"
+    "pyhon-revived==0.20.2"
   ],
-  "version": "0.19.9"
+  "version": "0.20.0"
 }
