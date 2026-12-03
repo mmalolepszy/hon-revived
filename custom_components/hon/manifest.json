@@ -1,6 +1,7 @@
 {
   "domain": "hon",
   "name": "Haier hOn Revived",
+  "categories": ["appliances_cleaning", "climate.heat_pumps_air_conditioning"],
   "codeowners": [
     "@mmalolepszy",
     "@Andre0512"
