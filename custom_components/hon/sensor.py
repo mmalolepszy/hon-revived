@@ -1,15 +1,24 @@
 import logging
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
+from pyhon.appliance import HonAppliance
 from pyhon.parameter.base import HonParameter
-from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 
-from . import wine_cellar
+from . import maintenance, wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
 from .sensor_descriptions import (
@@ -23,10 +32,59 @@ from .util import get_readable
 _LOGGER = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True, kw_only=True)
+class HonMaintenanceSensorEntityDescription(SensorEntityDescription):
+    """Sensor fed from maintenance data (statistics / appliance info)."""
+
+    exists_fn: Callable[[HonAppliance], bool]
+    value_fn: Callable[[HonAppliance], datetime | float | None]
+    attributes_fn: Callable[[HonAppliance], dict[str, Any]] | None = None
+
+
+def _filter_has(*keys: str) -> Callable[[HonAppliance], bool]:
+    def exists(device: HonAppliance) -> bool:
+        block = maintenance.carbon_filter(device)
+        return block is not None and any(key in block for key in keys)
+
+    return exists
+
+
+MAINTENANCE_SENSORS: tuple[HonMaintenanceSensorEntityDescription, ...] = (
+    HonMaintenanceSensorEntityDescription(
+        key="carbonFilter.lastReplacement",
+        name="Carbon filter last replaced",
+        icon="mdi:air-filter",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=_filter_has(maintenance.LAST_REPLACEMENT),
+        value_fn=maintenance.filter_last_replaced,
+    ),
+    HonMaintenanceSensorEntityDescription(
+        key="carbonFilter.age",
+        name="Carbon filter age",
+        icon="mdi:air-filter",
+        native_unit_of_measurement="months",
+        suggested_display_precision=0,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=_filter_has(maintenance.LAST_REPLACEMENT, maintenance.PERCENTAGE),
+        value_fn=maintenance.filter_age_months,
+        attributes_fn=maintenance.filter_attributes,
+    ),
+    HonMaintenanceSensorEntityDescription(
+        key="lastCheckUp",
+        name="Smart check-up last run",
+        icon="mdi:clipboard-check-outline",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=maintenance.has_check_up,
+        value_fn=maintenance.last_check_up,
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    entities = []
+    entities: list[SensorEntity] = []
     entity: HonSensorEntity | HonConfigSensorEntity
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
         descriptions: Iterable[SensorEntityDescription]
@@ -50,8 +108,36 @@ async def async_setup_entry(
             else:
                 continue
             entities.append(entity)
+        entities.extend(_maintenance_entities(hass, entry, device))
 
     async_add_entities(entities)
+
+
+def _maintenance_entities(
+    hass: HomeAssistant, entry: ConfigEntry, device: HonAppliance
+) -> list[SensorEntity]:
+    """Maintenance belongs to the appliance itself (a two-zone cellar's base
+    device, zone 0), never to its zone devices."""
+    if device.zone:
+        return []
+    return [
+        HonMaintenanceSensorEntity(hass, entry, device, description)
+        for description in MAINTENANCE_SENSORS
+        if description.exists_fn(device)
+    ]
+
+
+class HonMaintenanceSensorEntity(HonEntity, SensorEntity):
+    entity_description: HonMaintenanceSensorEntityDescription
+
+    @callback
+    def _handle_coordinator_update(self, update: bool = True) -> None:
+        description = self.entity_description
+        self._attr_native_value = description.value_fn(self._device)
+        if description.attributes_fn is not None:
+            self._attr_extra_state_attributes = description.attributes_fn(self._device)
+        if update:
+            self.schedule_update_ha_state()
 
 
 class HonSensorEntity(HonEntity, SensorEntity):
