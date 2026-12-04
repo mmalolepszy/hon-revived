@@ -137,7 +137,17 @@ async def test_each_device_gets_its_own_entities(hass: HomeAssistant, setup) -> 
             f"{entry.domain}.{device.removeprefix(zone)}"
         )
     assert by_device == {
-        "": {"sensor.errors", "sensor.tempEnv"},
+        # Light, sabbath and maintenance stay on the base device
+        "": {
+            "binary_sensor.carbonFilter.due",
+            "light.settings.lightStatus",
+            "sensor.carbonFilter.age",
+            "sensor.carbonFilter.lastReplacement",
+            "sensor.errors",
+            "sensor.lastCheckUp",
+            "sensor.tempEnv",
+            "switch.sabbathStatus",
+        },
         "_z1": {
             "climate.settings.tempSel",
             "sensor.temp",
