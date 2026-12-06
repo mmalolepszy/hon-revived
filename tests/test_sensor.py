@@ -6,12 +6,12 @@ import pytest
 from pyhon.parameter.fixed import HonParameterFixed
 
 from custom_components.hon.const import DOMAIN
-from custom_components.hon.sensor import HonConfigSensorEntity, HonSensorEntity
-from custom_components.hon.sensor_descriptions import (
-    SENSORS,
+from custom_components.hon.entity_descriptions import (
     HonConfigSensorEntityDescription,
     HonSensorEntityDescription,
 )
+from custom_components.hon.sensor import HonConfigSensorEntity, HonSensorEntity
+from custom_components.hon.sensor_descriptions import SENSORS
 
 
 def description(cls: type, key: str, **changes: Any) -> Any:

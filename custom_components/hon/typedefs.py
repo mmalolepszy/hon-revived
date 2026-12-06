@@ -24,7 +24,7 @@ if TYPE_CHECKING:
         HonConfigSelectEntityDescription,
         HonSelectEntityDescription,
     )
-    from .sensor_descriptions import (
+    from .entity_descriptions import (
         HonSensorEntityDescription,
         HonConfigSensorEntityDescription,
     )

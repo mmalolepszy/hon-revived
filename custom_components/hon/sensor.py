@@ -12,14 +12,12 @@ from homeassistant.core import HomeAssistant
 
 from . import wine_cellar
 from .const import DOMAIN
-from .entity import HonEntity
-from .sensor_descriptions import (
-    MAINTENANCE_SENSORS,
-    SENSORS,
-    wine_cellar_sensors,
+from .entity_descriptions import (
     HonConfigSensorEntityDescription,
     HonSensorEntityDescription,
 )
+from .entity import HonEntity
+from .sensor_descriptions import MAINTENANCE_SENSORS, SENSORS, wine_cellar_sensors
 from .util import get_readable
 
 _LOGGER = logging.getLogger(__name__)
