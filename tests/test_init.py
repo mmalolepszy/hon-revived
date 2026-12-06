@@ -25,6 +25,7 @@ async def test_setup_marks_existing_entry(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     hon = MagicMock()
     hon.api.auth.refresh_token = "token"
+    hon.close = AsyncMock()
     with (
         patch("custom_components.hon.Hon") as hon_class,
         patch.object(hass.config_entries, "async_forward_entry_setups", AsyncMock()),
@@ -42,6 +43,8 @@ async def test_setup_marks_existing_entry(hass: HomeAssistant) -> None:
             CONF_INTEGRATION: INTEGRATION,
         }
         assert await hass.config_entries.async_unload(entry.entry_id)
+    hon.close.assert_awaited_once()
+    assert DOMAIN not in hass.data
 
 
 async def test_awscrt_upgraded_while_loaded_needs_restart(hass: HomeAssistant) -> None:

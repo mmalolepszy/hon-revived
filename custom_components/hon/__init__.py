@@ -116,6 +116,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     unload = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload:
+        # Stops MQTT and the maintenance refresh; a reload would leave them running
+        await hass.data[DOMAIN].pop(entry.unique_id)["hon"].close()
         if not hass.data[DOMAIN]:
             hass.data.pop(DOMAIN, None)
     return unload

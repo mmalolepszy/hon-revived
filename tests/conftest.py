@@ -46,9 +46,13 @@ class FakeHon:
             load_appliances=getattr(api, "load_appliances", None),
         )
         self._notify: Callable[[Any], None] | None = None
+        self.closed = False
 
     async def create(self) -> "FakeHon":
         return self
+
+    async def close(self) -> None:
+        self.closed = True
 
     def subscribe_updates(self, notify: Callable[[Any], None]) -> None:
         self._notify = notify
@@ -88,6 +92,7 @@ async def setup(
         await hass.async_block_till_done()
     yield entry
     assert await hass.config_entries.async_unload(entry.entry_id)
+    assert hon.closed
     await hass.async_block_till_done()
 
 
