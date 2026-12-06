@@ -1,6 +1,27 @@
 {
     "entity": {
         "sensor": {
+            "maintenance_filter": {
+                "name": "Cykle do czyszczenia filtra"
+            },
+            "maintenance_drum": {
+                "name": "Cykle do czyszczenia bębna"
+            },
+            "maintenance_drawer": {
+                "name": "Cykle do czyszczenia szuflady"
+            },
+            "maintenance_spray_arms": {
+                "name": "Cykle do czyszczenia ramion spryskujących"
+            },
+            "maintenance_tabs": {
+                "name": "Licznik tabletek"
+            },
+            "maintenance_water_filter": {
+                "name": "Dni do wymiany filtra wody"
+            },
+            "maintenance_last_checkup": {
+                "name": "Ostatnia kontrola"
+            },
             "washing_modes": {
                 "state": {
                     "ready": "Gotowe",

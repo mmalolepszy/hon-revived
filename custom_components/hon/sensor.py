@@ -2,6 +2,7 @@ import logging
 from collections.abc import Iterable
 from typing import Any
 
+from pyhon.appliance import HonAppliance
 from pyhon.parameter.base import HonParameter
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -13,6 +14,7 @@ from . import wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
 from .sensor_descriptions import (
+    MAINTENANCE_SENSORS,
     SENSORS,
     wine_cellar_sensors,
     HonConfigSensorEntityDescription,
@@ -33,14 +35,13 @@ async def async_setup_entry(
         if (zone := wine_cellar.cellar_zone(device)) is not None:
             descriptions = wine_cellar_sensors(zone)
         else:
-            descriptions = SENSORS.get(device.appliance_type, [])
+            descriptions = (
+                *SENSORS.get(device.appliance_type, []),
+                *MAINTENANCE_SENSORS,
+            )
         for description in descriptions:
             if isinstance(description, HonSensorEntityDescription):
-                if zone:
-                    parameter = wine_cellar.zone_parameter(zone, description.key)
-                    if wine_cellar.reported(device, parameter) is None:
-                        continue
-                elif device.get(description.key) is None:
+                if not _has_sensor(device, zone, description):
                     continue
                 entity = HonSensorEntity(hass, entry, device, description)
             elif isinstance(description, HonConfigSensorEntityDescription):
@@ -52,6 +53,17 @@ async def async_setup_entry(
             entities.append(entity)
 
     async_add_entities(entities)
+
+
+def _has_sensor(
+    device: HonAppliance, zone: int | None, description: HonSensorEntityDescription
+) -> bool:
+    if zone:
+        parameter = wine_cellar.zone_parameter(zone, description.key)
+        return wine_cellar.reported(device, parameter) is not None
+    if description.exists_fn is not None:
+        return description.exists_fn(device)
+    return device.get(description.key) is not None
 
 
 class HonSensorEntity(HonEntity, SensorEntity):

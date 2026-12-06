@@ -1,6 +1,27 @@
 {
     "entity": {
         "sensor": {
+            "maintenance_filter": {
+                "name": "Cycles until filter cleaning"
+            },
+            "maintenance_drum": {
+                "name": "Cycles until drum cleaning"
+            },
+            "maintenance_drawer": {
+                "name": "Cycles until drawer cleaning"
+            },
+            "maintenance_spray_arms": {
+                "name": "Cycles until spray arm cleaning"
+            },
+            "maintenance_tabs": {
+                "name": "Tabs counter"
+            },
+            "maintenance_water_filter": {
+                "name": "Days until water filter replacement"
+            },
+            "maintenance_last_checkup": {
+                "name": "Last check-up"
+            },
             "tumbledryertemplevel": {
                 "state": {
                     "1": "Cool",

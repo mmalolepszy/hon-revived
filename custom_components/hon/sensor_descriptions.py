@@ -1,5 +1,8 @@
+# A catalogue of sensor descriptions; it grows with every supported sensor
+# pylint: disable=too-many-lines
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from pyhon.appliance import HonAppliance
@@ -23,7 +26,7 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.typing import StateType
 
-from . import const, wine_cellar
+from . import const, maintenance, wine_cellar
 from .appliances import wm
 from .util import unique_entities
 
@@ -52,9 +55,10 @@ class HonConfigSensorEntityDescription(SensorEntityDescription):
 @dataclass(frozen=True)
 class HonSensorEntityDescription(SensorEntityDescription):
     option_list: dict[int, str] | None = None
-    value_fn: Callable[[HonAppliance], StateType] | None = None
+    value_fn: Callable[[HonAppliance], StateType | datetime] | None = None
     attributes_fn: Callable[[HonAppliance], dict[str, Any]] | None = None
     options_fn: Callable[[HonAppliance], list[str]] | None = None
+    exists_fn: Callable[[HonAppliance], bool] | None = None
 
 
 def _raw_code(key: str, name: str) -> Callable[[HonAppliance], dict[str, Any]]:
@@ -934,6 +938,80 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
     ),
 }
 SENSORS["WD"] = unique_entities(SENSORS["WM"], SENSORS["TD"])
+
+
+def _maintenance_counter(
+    key: str, name: str, icon: str, translation_key: str
+) -> HonSensorEntityDescription:
+    return HonSensorEntityDescription(
+        key=f"maintenance.{key}",
+        name=name,
+        icon=icon,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key=translation_key,
+        exists_fn=maintenance.has_counter(key),
+        value_fn=maintenance.counter_remaining(key),
+        attributes_fn=maintenance.counter_attributes(key),
+    )
+
+
+# Every appliance type: an appliance gets the sensors its maintenance data has
+MAINTENANCE_SENSORS: tuple[HonSensorEntityDescription, ...] = (
+    _maintenance_counter(
+        "filterCleaning",
+        "Cycles until filter cleaning",
+        "mdi:air-filter",
+        "maintenance_filter",
+    ),
+    _maintenance_counter(
+        "drumCleaning",
+        "Cycles until drum cleaning",
+        "mdi:washing-machine",
+        "maintenance_drum",
+    ),
+    _maintenance_counter(
+        "drawerCleaning",
+        "Cycles until drawer cleaning",
+        "mdi:tray",
+        "maintenance_drawer",
+    ),
+    _maintenance_counter(
+        "sprayArmsCleaning",
+        "Cycles until spray arm cleaning",
+        "mdi:sprinkler-variant",
+        "maintenance_spray_arms",
+    ),
+    HonSensorEntityDescription(
+        key="maintenance.tabs",
+        name="Tabs counter",
+        icon="mdi:pill",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key="maintenance_tabs",
+        exists_fn=maintenance.has_tablets,
+        value_fn=maintenance.tablets,
+    ),
+    HonSensorEntityDescription(
+        key="maintenance.waterFilter",
+        name="Days until water filter replacement",
+        icon="mdi:water-check",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key="maintenance_water_filter",
+        exists_fn=maintenance.has_water_filter,
+        value_fn=maintenance.water_filter_days,
+    ),
+    HonSensorEntityDescription(
+        key="maintenance.lastCheckup",
+        name="Last check-up",
+        icon="mdi:clipboard-check-outline",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key="maintenance_last_checkup",
+        exists_fn=maintenance.has_last_checkup,
+        value_fn=maintenance.last_checkup,
+    ),
+)
 
 
 def wine_cellar_zone_sensors(zone: int) -> tuple[HonSensorEntityDescription, ...]:
