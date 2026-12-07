@@ -12,6 +12,30 @@ from homeassistant.util import dt as dt_util
 from pyhon.appliance import HonAppliance
 
 
+def _parse_duration_days(value: Any) -> int | None:
+    """Parse an ISO 8601 duration string and return the number of whole days.
+
+    Negative durations (e.g. ``-PT15981H20M32.23S``) return a negative int
+    truncated toward zero (not floor-divided).
+    Returns ``None`` when the value is missing, empty, or not a valid duration.
+    """
+    if not isinstance(value, str) or not value.strip():
+        return None
+    td = dt_util.parse_duration(value)
+    if td is None:
+        return None
+    return int(td.total_seconds() / 86400)
+
+
+def _parse_date(value: Any) -> datetime | None:
+    """Parse an ISO 8601 datetime, returning ``None`` for non-str, unparsable,
+    or epoch / 1970 placeholder timestamps."""
+    if not isinstance(value, str):
+        return None
+    parsed = dt_util.parse_datetime(value)
+    return None if (parsed is None or parsed.year <= 1970) else parsed
+
+
 def _counter_data(device: HonAppliance, key: str) -> dict[str, Any] | None:
     """A cycle counter: {"tot", "count", "remaining", "percentage"}."""
     data = device.maintenance.get(key)
@@ -53,13 +77,13 @@ def tablets(device: HonAppliance) -> int | None:
 
 
 def has_last_checkup(device: HonAppliance) -> bool:
-    return "lastCheckup" in device.maintenance
+    # Wine cellars report lastCheckUp in device.info instead of maintenance.
+    return "lastCheckup" in device.maintenance or bool(device.info.get("lastCheckUp"))
 
 
 def last_checkup(device: HonAppliance) -> datetime | None:
-    if not isinstance(value := device.maintenance.get("lastCheckup"), str):
-        return None
-    return dt_util.parse_datetime(value)
+    value = device.maintenance.get("lastCheckup") or device.info.get("lastCheckUp")
+    return _parse_date(value)
 
 
 def _water_filter(device: HonAppliance) -> dict[str, Any] | None:
@@ -80,6 +104,40 @@ def water_filter_days(device: HonAppliance) -> int | None:
     if (data := _water_filter(device)) is None:
         return None
     days = int(data["remainingDays"])
+    if (read_at := device.maintenance_read_at) is not None:
+        days -= (dt_util.utcnow() - read_at).days
+    return days
+
+
+def _carbon_filter(device: HonAppliance) -> dict[str, Any] | None:
+    """Carbon filter block: ``{lastReplacement, percentage, remainingTime}``."""
+    data = device.maintenance.get("carbonFilter")
+    return data if isinstance(data, dict) and "remainingTime" in data else None
+
+
+def has_carbon_filter(device: HonAppliance) -> bool:
+    return _carbon_filter(device) is not None
+
+
+def carbon_filter_last_replaced(device: HonAppliance) -> datetime | None:
+    """Date the carbon filter was last replaced."""
+    if (data := _carbon_filter(device)) is None:
+        return None
+    return _parse_date(data.get("lastReplacement"))
+
+
+def carbon_filter_days(device: HonAppliance) -> int | None:
+    """Days until carbon filter replacement (negative: overdue).
+
+    ``remainingTime`` is an ISO 8601 duration from the cloud read; the days
+    elapsed since ``maintenance_read_at`` are subtracted so the value drifts
+    correctly between refreshes.
+    """
+    if (data := _carbon_filter(device)) is None:
+        return None
+    days = _parse_duration_days(data.get("remainingTime"))
+    if days is None:
+        return None
     if (read_at := device.maintenance_read_at) is not None:
         days -= (dt_util.utcnow() - read_at).days
     return days
