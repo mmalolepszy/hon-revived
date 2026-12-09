@@ -12,9 +12,7 @@ from homeassistant.helpers import config_validation as cv, aiohttp_client
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from pyhon import Hon
 
-from . import wine_cellar
 from .const import (
     CONF_INTEGRATION,
     CONF_REFRESH_TOKEN,
@@ -25,6 +23,17 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# A failed pyhon import is raised from async_setup_entry, so that the awscrt
+# version check runs first: with the old awscrt still loaded, importing the
+# new awscrt.mqtt5 fails already here.
+_pyhon_import_error: ImportError | None = None
+try:
+    from pyhon import Hon
+
+    from . import wine_cellar
+except ImportError as err:
+    _pyhon_import_error = err
 
 # pyhon logs every record twice; the HA log gets only the anonymized pyhon_ha copy.
 # The NullHandler stops Python's last-resort handler printing raw records to stderr.
@@ -72,6 +81,8 @@ async def check_awscrt_version(hass: HomeAssistant) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await check_awscrt_version(hass)
+    if _pyhon_import_error is not None:
+        raise _pyhon_import_error
     session = aiohttp_client.async_get_clientsession(hass)
     if (config_dir := hass.config.config_dir) is None:
         raise ValueError("Missing Config Dir")

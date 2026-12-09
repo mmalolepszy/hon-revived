@@ -1,4 +1,6 @@
+import importlib
 import logging
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
@@ -65,6 +67,54 @@ async def test_awscrt_upgraded_while_loaded_needs_restart(hass: HomeAssistant) -
 
     await check_awscrt_version(hass)
     assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED) is None
+
+
+def test_failed_pyhon_import_does_not_break_integration_import(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # the import rebinds custom_components.hon, monkeypatch restores it afterwards
+    package = sys.modules["custom_components"]
+    monkeypatch.setattr(package, "hon", sys.modules["custom_components.hon"])
+    monkeypatch.setitem(sys.modules, "pyhon", None)
+    monkeypatch.delitem(sys.modules, "custom_components.hon")
+    monkeypatch.delitem(sys.modules, "custom_components.hon.wine_cellar")
+    module = importlib.import_module("custom_components.hon")
+    error = module._pyhon_import_error  # pylint: disable=protected-access
+    assert isinstance(error, ImportError)
+
+
+async def test_failed_pyhon_import_after_awscrt_upgrade_needs_restart(
+    hass: HomeAssistant,
+) -> None:
+    # Old awscrt.io still loaded, new awscrt.mqtt5 on disk (hon#130)
+    data = {CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=data[CONF_EMAIL], data=data)
+    entry.add_to_hass(hass)
+    error = ImportError("cannot import name 'ExponentialBackoffJitterMode'")
+    with (
+        patch("custom_components.hon._pyhon_import_error", error),
+        patch("custom_components.hon.awscrt.__version__", "0.36.1"),
+        patch("custom_components.hon.version", return_value="0.38.3"),
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED)
+    assert issue is not None
+    assert issue.translation_placeholders == {"loaded": "0.36.1", "installed": "0.38.3"}
+
+
+async def test_failed_pyhon_import_without_awscrt_upgrade_is_raised(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    data = {CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=data[CONF_EMAIL], data=data)
+    entry.add_to_hass(hass)
+    error = ImportError("broken pyhon")
+    with patch("custom_components.hon._pyhon_import_error", error):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED) is None
+    assert "broken pyhon" in caplog.text
 
 
 class ListHandler(logging.Handler):
