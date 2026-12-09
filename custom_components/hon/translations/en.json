@@ -22,6 +22,12 @@
             "maintenance_last_checkup": {
                 "name": "Last check-up"
             },
+            "maintenance_carbon_filter": {
+                "name": "Days until carbon filter replacement"
+            },
+            "maintenance_carbon_filter_last_replaced": {
+                "name": "Carbon filter last replacement"
+            },
             "tumbledryertemplevel": {
                 "state": {
                     "1": "Cool",

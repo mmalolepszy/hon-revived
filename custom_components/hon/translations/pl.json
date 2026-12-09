@@ -22,6 +22,12 @@
             "maintenance_last_checkup": {
                 "name": "Ostatnia kontrola"
             },
+            "maintenance_carbon_filter": {
+                "name": "Dni do wymiany filtra węglowego"
+            },
+            "maintenance_carbon_filter_last_replaced": {
+                "name": "Ostatnia wymiana filtra węglowego"
+            },
             "washing_modes": {
                 "state": {
                     "ready": "Gotowe",
