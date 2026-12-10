@@ -68,7 +68,7 @@ async def check_awscrt_version(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         ISSUE_RESTART_REQUIRED,
-        is_fixable=False,
+        is_fixable=True,
         severity=ir.IssueSeverity.ERROR,
         translation_key=ISSUE_RESTART_REQUIRED,
         translation_placeholders={"loaded": loaded, "installed": installed},
