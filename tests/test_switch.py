@@ -17,7 +17,7 @@ from custom_components.hon.switch import (
     HonControlSwitchEntityDescription,
 )
 
-APPLIANCE_TYPES = ["WM", "TD", "WD"]
+APPLIANCE_TYPES = ["WM", "TD", "WD", "DW"]
 
 
 def cycle_switch(appliance_type: str, **data: Any) -> HonControlSwitchEntity:
