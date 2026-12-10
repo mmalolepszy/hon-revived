@@ -14,7 +14,7 @@ async def test_restart_required_fix_flow_restarts_after_confirm(
     flow = await async_create_fix_flow(hass, ISSUE_RESTART_REQUIRED, None)
     flow.hass = hass
     flow.handler = DOMAIN
-    flow.issue_id = ISSUE_RESTART_REQUIRED
+    flow.context = {"issue_id": ISSUE_RESTART_REQUIRED}
 
     result = await flow.async_step_init()
     assert result["type"] is FlowResultType.FORM
