@@ -872,12 +872,7 @@
                 "name": "Dose consigliata di detersivo liquido"
             },
             "errors": {
-                "name": "Errore",
-                "state": {
-                    "00": "Nessun Errore",
-                    "100000000000": "E2: Controllare se la porta è chiusa correttamente",
-                    "8000000000000": "E4: Controllare l'approvvigionamento idrico"
-                }
+                "name": "Errore"
             },
             "programs": {
                 "name": "Programma attuale"
