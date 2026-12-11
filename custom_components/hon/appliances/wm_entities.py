@@ -15,6 +15,8 @@ from .. import const
 from ..entity_descriptions import (
     HonConfigSensorEntityDescription,
     HonSensorEntityDescription,
+    error_attributes,
+    error_value,
     raw_machine_mode,
     raw_program_code,
     raw_program_phase,
@@ -92,7 +94,12 @@ WM_SENSORS: tuple[
         attributes_fn=raw_machine_mode,
     ),
     HonSensorEntityDescription(
-        key="errors", name="Error", icon="mdi:math-log", translation_key="errors"
+        key="errors",
+        name="Error",
+        icon="mdi:math-log",
+        translation_key="errors",
+        value_fn=error_value,
+        attributes_fn=error_attributes,
     ),
     HonSensorEntityDescription(
         key="remainingTimeMM",
