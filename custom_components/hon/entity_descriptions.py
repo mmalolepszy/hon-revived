@@ -40,3 +40,29 @@ def raw_code(key: str, name: str) -> Callable[[HonAppliance], dict[str, Any]]:
 raw_machine_mode = raw_code("machMode", "raw_machine_mode")
 raw_program_code = raw_code("prCode", "raw_program_code")
 raw_program_phase = raw_code("prPhase", "raw_program_phase")
+
+
+def error_value(device: HonAppliance) -> StateType:
+    """value_fn of the error sensors: the codes shown on the appliance display.
+
+    pyhon decodes the ``errors`` bit field (``8000000000000`` is ``E4`` on a
+    Haier washing machine); several errors are joined by comma. Without an
+    active error the state stays the reported value.
+    """
+    if errors := device.errors:
+        return ", ".join(error.code for error in errors)
+    return device.get("errors", "")
+
+
+def error_attributes(device: HonAppliance) -> dict[str, Any]:
+    """attributes_fn of the error sensors: the codes and the raw bit field.
+
+    ``raw_errors`` is the attribute's text, as ``HonAppliance.errors`` decodes
+    it: ``device.get("errors")`` would read a bit field such as ``3e8`` as the
+    float ``300000000.0``.
+    """
+    raw = device.attributes.get("parameters", {}).get("errors")
+    return {
+        "codes": [error.code for error in device.errors],
+        "raw_errors": None if raw is None else str(raw),
+    }
