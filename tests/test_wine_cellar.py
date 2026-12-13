@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.hon import wine_cellar
-from tests.conftest import entity_id, make_appliance
+from tests.conftest import climate_id, make_appliance
 from tests.wine_cellar_data import FakeApi
 
 ZONE_1 = "settings.tempSel"
@@ -27,7 +27,7 @@ async def test_zone_1_does_not_touch_zone_2(
     hass: HomeAssistant, setup, api: FakeApi
 ) -> None:
     """set_temperature on zone 1 sends only zone-1 parameters."""
-    climate = entity_id(hass, "climate", ZONE_1)
+    climate = climate_id(hass, ZONE_1)
     assert hass.states.get(climate).attributes["temperature"] == 16
     await hass.services.async_call(
         "climate",
@@ -46,17 +46,14 @@ async def test_zone_1_does_not_touch_zone_2(
     await hass.async_block_till_done()
     assert hass.states.get(climate).attributes["temperature"] == 14
     # Zone 2 keeps its target
-    assert (
-        hass.states.get(entity_id(hass, "climate", ZONE_2)).attributes["temperature"]
-        == 8
-    )
+    assert hass.states.get(climate_id(hass, ZONE_2)).attributes["temperature"] == 8
 
 
 async def test_out_of_range_target_switches_program(
     hass: HomeAssistant, setup, api: FakeApi
 ) -> None:
     """When target is outside the current program range, pick one that fits."""
-    climate = entity_id(hass, "climate", ZONE_2)
+    climate = climate_id(hass, ZONE_2)
     assert hass.states.get(climate).attributes["temperature"] == 8
     await hass.services.async_call(
         "climate",
@@ -76,15 +73,12 @@ async def test_out_of_range_target_switches_program(
         ("PROGRAMS.WC.WHITE", {"prCodeZ2": "2", "tempSelZ2": "12"}),
     ]
     # Zone 1 target unchanged
-    assert (
-        hass.states.get(entity_id(hass, "climate", ZONE_1)).attributes["temperature"]
-        == 16
-    )
+    assert hass.states.get(climate_id(hass, ZONE_1)).attributes["temperature"] == 16
 
 
 async def test_zone_preset(hass: HomeAssistant, setup, api: FakeApi) -> None:
     """set_preset_mode sends only the matching zone's program code + temperature."""
-    climate = entity_id(hass, "climate", ZONE_2)
+    climate = climate_id(hass, ZONE_2)
     state = hass.states.get(climate)
     assert state.attributes["preset_mode"] == "sparkling"
     assert "iot_rose" in state.attributes["preset_modes"]
@@ -112,7 +106,7 @@ async def test_zone_preset(hass: HomeAssistant, setup, api: FakeApi) -> None:
 async def test_refused_command_raises(hass: HomeAssistant, setup, api: FakeApi) -> None:
     """HomeAssistantError when hOn refuses the zone command."""
     api.accept = False
-    climate = entity_id(hass, "climate", ZONE_1)
+    climate = climate_id(hass, ZONE_1)
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             "climate",
@@ -167,7 +161,7 @@ async def test_zone_climate_has_no_on_off(
     hass: HomeAssistant, setup, api: FakeApi
 ) -> None:
     """turn_on on a wine cellar zone is not supported (would reset both zones)."""
-    climate = entity_id(hass, "climate", ZONE_1)
+    climate = climate_id(hass, ZONE_1)
     with pytest.raises(Exception):
         await hass.services.async_call(
             "climate", "turn_on", {"entity_id": climate}, blocking=True
@@ -179,7 +173,7 @@ async def test_zone_shows_off_but_cannot_be_switched_off(
     hass: HomeAssistant, api: FakeApi, hon, setup, caplog: pytest.LogCaptureFixture
 ) -> None:
     """onOffStatus 0 shows off; setting off is rejected and sends nothing."""
-    climate = entity_id(hass, "climate", ZONE_1)
+    climate = climate_id(hass, ZONE_1)
     assert hass.states.get(climate).state == "cool"
     api.state["onOffStatus"] = "0"
     for appliance in hon.appliances:
@@ -208,7 +202,7 @@ async def test_no_cloud_reads_after_command(
     hass: HomeAssistant, setup, api: FakeApi
 ) -> None:
     """No REST re-read is triggered after a zone command (Haier 2024 takedown)."""
-    climate = entity_id(hass, "climate", ZONE_1)
+    climate = climate_id(hass, ZONE_1)
     reads_before = api.reads
     await hass.services.async_call(
         "climate",

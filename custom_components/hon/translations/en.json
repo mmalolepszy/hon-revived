@@ -7,6 +7,33 @@
             "program_spin_speed": {
                 "name": "Program spin speed"
             },
+            "maintenance_filter": {
+                "name": "Cycles until filter cleaning"
+            },
+            "maintenance_drum": {
+                "name": "Cycles until drum cleaning"
+            },
+            "maintenance_drawer": {
+                "name": "Cycles until drawer cleaning"
+            },
+            "maintenance_spray_arms": {
+                "name": "Cycles until spray arm cleaning"
+            },
+            "maintenance_tabs": {
+                "name": "Tabs counter"
+            },
+            "maintenance_water_filter": {
+                "name": "Days until water filter replacement"
+            },
+            "maintenance_last_checkup": {
+                "name": "Last check-up"
+            },
+            "maintenance_carbon_filter": {
+                "name": "Days until carbon filter replacement"
+            },
+            "maintenance_carbon_filter_last_replaced": {
+                "name": "Carbon filter last replacement"
+            },
             "tumbledryertemplevel": {
                 "state": {
                     "1": "Cool",
@@ -905,17 +932,12 @@
                 "name": "Energy efficiency"
             },
             "det_dust": {
-                "name": "Powder detergent"
+                "name": "Suggested powder detergent dose"
             },
             "det_liquid": {
-                "name": "Liquid detergent"
+                "name": "Suggested liquid detergent dose"
             },
             "errors": {
-                "state": {
-                    "00": "No error",
-                    "100000000000": "E2: Check if the door is closed",
-                    "8000000000000": "E4: Check the water supply"
-                },
                 "name": "Error"
             },
             "programs": {
@@ -1899,6 +1921,9 @@
             }
         },
         "switch": {
+            "dry_after_wash": {
+                "name": "Dry after wash"
+            },
             "anti_crease": {
                 "name": "Anticrease"
             },
@@ -2353,6 +2378,20 @@
                 "data": {
                     "email": "Email",
                     "password": "Password"
+                }
+            }
+        }
+    },
+    "issues": {
+        "restart_required": {
+            "title": "Library version conflict – restart Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "submit": "Restart",
+                        "title": "Library version conflict – restart Home Assistant",
+                        "description": "While starting, Home Assistant updated a library used by the hOn integration, but its previous version was already loaded. This version conflict prevents the hOn integration from connecting to your appliances. Restart Home Assistant to resolve it.\n\n(awscrt: {loaded} → {installed})"
+                    }
                 }
             }
         }
