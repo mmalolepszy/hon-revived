@@ -99,8 +99,8 @@ async def test_fridge_without_measured_temperature(hass: HomeAssistant) -> None:
     entity = create_entity(
         hass, HonFridgeClimateEntity, CLIMATES["REF"][0], {"tempSelZ1": "5"}
     )
-    assert entity.state_attributes["temperature"] == 5.0
-    assert entity.state_attributes["current_temperature"] is None
+    assert entity.target_temperature == 5.0
+    assert entity.current_temperature is None
 
 
 def fixed(value: str) -> dict[str, Any]:
