@@ -1,5 +1,6 @@
 import logging
 from collections.abc import Iterable
+from copy import copy
 from typing import Any
 
 from pyhon.appliance import HonAppliance
@@ -16,6 +17,7 @@ from .entity_descriptions import (
     HonConfigSensorEntityDescription,
     HonSensorEntityDescription,
 )
+from .const import MACH_MODE
 from .entity import HonEntity
 from .sensor_descriptions import MAINTENANCE_SENSORS, SENSORS, wine_cellar_sensors
 from .util import get_readable
@@ -78,8 +80,80 @@ class HonSensorEntity(HonEntity, SensorEntity):
             self._attr_native_value = self._reported_value()
         if description.attributes_fn is not None:
             self._attr_extra_state_attributes = description.attributes_fn(self._device)
+        if description.translation_key == "programs_wm":
+            attributes = self._attr_extra_state_attributes or {}
+            self._attr_extra_state_attributes = {
+                **attributes,
+                "program_name_ambiguous": self._program_name_ambiguous(
+                    attributes.get("raw_program_code")
+                ),
+            }
         if update:
             self.schedule_update_ha_state()
+
+    def _program_name_ambiguous(self, raw_code: Any) -> bool:
+        code = self._integer_code(raw_code)
+        mode = MACH_MODE.get(self._integer_code(self._device.get("machMode")) or 0)
+        if (
+            code is None
+            or code <= 0
+            or self._integer_code(self._device.get("prCode")) != code
+            or mode not in {"running", "pause", "scheduled"}
+            or not self.available
+        ):
+            return False
+
+        commands = getattr(self._device, "commands", None)
+        start = commands.get("startProgram") if isinstance(commands, dict) else None
+        categories = getattr(start, "categories", None)
+        name = self._attr_native_value
+        if (
+            start is None
+            or not isinstance(categories, dict)
+            or not isinstance(name, str)
+            or self._catalogue_code(categories.get(name)) != code
+        ):
+            return False
+        try:
+            if start.parameters["program"].ids.get(code) != name:
+                return False
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+            return False
+
+        return any(
+            self._catalogue_code(command) == code
+            for key, command in categories.items()
+            if isinstance(key, str) and key.startswith("iot_")
+        )
+
+    @classmethod
+    def _catalogue_code(cls, command: Any) -> int | None:
+        parameters = getattr(command, "parameters", None)
+        if not isinstance(parameters, dict):
+            return None
+        if str(getattr(parameters.get("favourite"), "value", "0")) != "0":
+            return None
+        parameter = parameters.get("prCode")
+        if parameter is None or getattr(parameter, "typology", None) != "fixed":
+            return None
+        # pyhOn restores command history into even fixed parameters.
+        # Reset only a copy to read the model's original code.
+        try:
+            original = copy(parameter)
+            original.reset()
+            return cls._integer_code(original.value)
+        except (AttributeError, TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def _integer_code(value: Any) -> int | None:
+        text = str(value)
+        if not text.isascii() or not text.isdecimal():
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            return None
 
     def _reported_value(self) -> Any:
         value = self._device.get(self.entity_description.key, "")

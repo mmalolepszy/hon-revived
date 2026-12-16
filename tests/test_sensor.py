@@ -33,7 +33,10 @@ def device(**attributes: Any) -> Any:
 
 
 def entity(cls: type, appliance: Any, entity_description: Any) -> Any:
-    hass = SimpleNamespace(data={DOMAIN: {"test": {"coordinator": None, "hon": None}}})
+    coordinator = SimpleNamespace(last_update_success=True)
+    hass = SimpleNamespace(
+        data={DOMAIN: {"test": {"coordinator": coordinator, "hon": None}}}
+    )
     return cls(hass, SimpleNamespace(unique_id="test"), appliance, entity_description)
 
 
@@ -97,10 +100,76 @@ def test_sensor_raw_code_attribute_follows_updates(
     appliance.get = attributes.get
     appliance.settings["startProgram.program"] = SimpleNamespace(values=["cotton"])
     sensor = entity(HonSensorEntity, appliance, sensor_description)
-    assert sensor.extra_state_attributes == {attribute: 1}
+    expected = {attribute: 1}
+    if sensor_description.translation_key == "programs_wm":
+        expected["program_name_ambiguous"] = False
+    assert sensor.extra_state_attributes == expected
     attributes[code] = 7
     sensor._handle_coordinator_update(update=False)  # pylint: disable=protected-access
-    assert sensor.extra_state_attributes == {attribute: 7}
+    expected[attribute] = 7
+    assert sensor.extra_state_attributes == expected
+
+
+def fixed_code(value: str | int) -> HonParameterFixed:
+    return HonParameterFixed(
+        "prCode", {"typology": "fixed", "fixedValue": value}, "parameters"
+    )
+
+
+@pytest.mark.parametrize(
+    ("profile", "name", "code", "app_code", "favourite", "ambiguous"),
+    [
+        ("WM", "care_44", "214", 214, "0", True),
+        ("WD", "care_44", 214, "2_14", "0", False),
+        ("WD", "care_44", "2_14", 214, "0", False),
+        ("WD", "care_44", 0, "0", "0", False),
+        ("WD", "cottons", 201, "201", "0", True),
+        ("WM", "care_44", 214, "215", "0", False),
+        ("WD", "care_44", 214, "214", "1", False),
+        ("WM", "iot_wash_super_saving", 214, "214", "0", False),
+    ],
+)
+def test_washer_program_shared_code(
+    profile, name, code, app_code, favourite, ambiguous
+) -> None:
+    sensor_description = next(d for d in SENSORS[profile] if d.key == "programName")
+    reported = {"programName": name, "prCode": code, "machMode": 2}
+    appliance = device()
+    appliance.get = reported.get
+    base = "cottons" if code == 201 else "care_44"
+    options = SimpleNamespace(
+        values=[base, "iot_wash_super_saving"], ids={int(code): base}
+    )
+    appliance.settings["startProgram.program"] = options
+
+    standard = SimpleNamespace(parameters={"prCode": fixed_code(code)})
+    app = SimpleNamespace(
+        parameters={
+            "prCode": fixed_code(app_code),
+            "favourite": SimpleNamespace(value=favourite),
+        }
+    )
+    appliance.commands = {
+        "startProgram": SimpleNamespace(
+            categories={base: standard, "iot_wash_super_saving": app},
+            parameters={"program": options},
+        )
+    }
+    sensor = entity(HonSensorEntity, appliance, sensor_description)
+    assert sensor.native_value == name
+    assert sensor.extra_state_attributes == {
+        "raw_program_code": code,
+        "program_name_ambiguous": ambiguous,
+    }
+    # pyhOn restores the previous command into the selected category.
+    restored = "225" if ambiguous else "214"
+    app.parameters["prCode"].value = restored
+    sensor._handle_coordinator_update(update=False)  # pylint: disable=protected-access
+    assert sensor.extra_state_attributes["program_name_ambiguous"] is ambiguous
+    assert app.parameters["prCode"].value == restored
+    reported["machMode"] = 7
+    sensor._handle_coordinator_update(update=False)  # pylint: disable=protected-access
+    assert sensor.extra_state_attributes["program_name_ambiguous"] is False
 
 
 def test_air_conditioner_program_sensor_has_no_raw_code() -> None:
