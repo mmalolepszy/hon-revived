@@ -2907,6 +2907,9 @@
             },
             "stop_program": {
                 "name": "Program Stop"
+            },
+            "open_door": {
+                "name": "Open door now"
             }
         },
         "number": {

@@ -2821,6 +2821,9 @@
             },
             "stop_program": {
                 "name": "Program Zatrzymaj"
+            },
+            "open_door": {
+                "name": "Otwórz drzwi teraz"
             }
         },
         "number": {

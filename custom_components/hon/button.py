@@ -8,6 +8,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 from pyhon.appliance import HonAppliance
+from pyhon.parameter.fixed import HonParameterFixed
 
 from .const import DOMAIN
 from .entity import HonEntity
@@ -54,6 +55,18 @@ BUTTONS: dict[str, tuple[ButtonEntityDescription, ...]] = {
     ),
 }
 
+# Settings with a fixed value that trigger an action on the appliance when sent.
+SETTING_BUTTONS: dict[str, tuple[ButtonEntityDescription, ...]] = {
+    "DW": (
+        ButtonEntityDescription(
+            key="openDoor",
+            name="Open Door Now",
+            icon="mdi:door-open",
+            translation_key="open_door",
+        ),
+    ),
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -65,6 +78,11 @@ async def async_setup_entry(
                 continue
             entity = HonButtonEntity(hass, entry, device, description)
             entities.append(entity)
+        for description in SETTING_BUTTONS.get(device.appliance_type, []):
+            setting = device.settings.get(f"settings.{description.key}")
+            if not isinstance(setting, HonParameterFixed):
+                continue
+            entities.append(HonSettingButtonEntity(hass, entry, device, description))
         entities.append(HonDeviceInfo(hass, entry, device))
         entities.append(HonDataArchive(hass, entry, device))
     async_add_entities(entities)
@@ -83,6 +101,13 @@ class HonButtonEntity(HonEntity, ButtonEntity):
             super().available
             and int(self._device.get("remoteCtrValid", "1")) == 1
             and self._device.connection
+        )
+
+
+class HonSettingButtonEntity(HonButtonEntity):
+    async def async_press(self) -> None:
+        await self._device.commands["settings"].send_specific(
+            [self.entity_description.key]
         )
 
 
