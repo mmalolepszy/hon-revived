@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.components.climate import ATTR_TEMPERATURE
+from pyhon.appliance import HonAppliance
 from pyhon.parameter.enum import HonParameterEnum
 from pyhon.parameter.range import HonParameterRange
 
@@ -27,6 +28,45 @@ def create_entity(entity_class: Any, key: str, command: str, parameter: Any) -> 
         settings={f"{command}.test": parameter}, commands={command: AsyncMock()}
     )
     return entity
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        (0, 0.0),
+        (0.0, 0.0),
+        ("0", 0.0),
+        (5, 5.0),
+        (None, None),
+        ("", None),
+        (False, None),
+    ],
+)
+def test_number_setting_native_value(reported: Any, expected: float | None) -> None:
+    parameter = HonParameterRange("test", RANGE, "parameters")
+    entity = create_entity(HonNumberEntity, "settings.test", "settings", parameter)
+    device = entity._device  # pylint: disable=protected-access
+    device.get.return_value = reported
+
+    assert entity.native_value == expected
+    device.get.assert_called_once_with("test")
+
+
+async def test_number_setting_reads_converted_zero() -> None:
+    api = MagicMock()
+    api.load_attributes = AsyncMock(
+        return_value={"shadow": {"parameters": {"test": {"parNewVal": "0"}}}}
+    )
+    appliance = HonAppliance(api, {})
+    await appliance.load_attributes()
+    assert type(appliance.get("test")) is int
+    assert appliance.get("test") == 0
+
+    parameter = HonParameterRange("test", RANGE, "parameters")
+    entity = create_entity(HonNumberEntity, "settings.test", "settings", parameter)
+    entity._device.get.side_effect = appliance.get  # pylint: disable=protected-access
+
+    assert entity.native_value == 0.0
 
 
 @pytest.mark.parametrize(
