@@ -50,17 +50,16 @@ def save_json(path, keys):
         json_file.write(json.dumps(keys, indent=4, ensure_ascii=False))
 
 
-def load_key(full_key, json_data, fallback=None):
+def load_key(full_key, json_data):
+    """Text of the key in this language, or None (Home Assistant falls back to English)."""
     if isinstance(full_key, list):
-        return " ".join(
-            [load_key(item, json_data, fallback).strip() for item in full_key]
-        )
-    result = json_data.copy()
+        parts = [load_key(item, json_data) for item in full_key]
+        return None if None in parts else " ".join(part.strip() for part in parts)
+    result = json_data
     for key in full_key.split("."):
-        result = result.get(key, {})
-    if not result and fallback:
-        return load_key(full_key, fallback)
-    return result or full_key
+        result = result.get(key, {}) if isinstance(result, dict) else {}
+    # Only text is a name: some dictionaries map a key to a group of keys
+    return result if isinstance(result, str) and result else None
 
 
 def load_keys(full_key, json_data):
@@ -68,65 +67,102 @@ def load_keys(full_key, json_data):
     first, last = full_key.split(".")
     data = json_data.get(first, {}).get(last, {})
     return {
-        key.lower(): value
+        key.strip().lower(): value
         for key, value in data.items()
-        if not any(b in key.lower() for b in blacklist)
-        and re.findall("^[a-z0-9-_]+$", key.lower())
+        # Only text is a name: some programs map to a group of recipes
+        if isinstance(value, str)
+        and not any(b in key.lower() for b in blacklist)
+        and re.findall("^[a-z0-9-_]+$", key.strip().lower())
     }
 
 
-def add_data(old, original, fallback, data, name, entity="sensor"):
+def add_data(old, original, data, name, entity="sensor"):
     sensor = old.setdefault("entity", {}).setdefault(entity, {})
     for number, phase in data.items():
         state = sensor.setdefault(name, {}).setdefault("state", {})
-        if key := load_key(phase, original, fallback):
+        if key := load_key(phase, original):
             state[str(number)] = key
 
 
-def translate_login(old, *args):
+def set_text(data, key, text):
+    if text is not None:
+        data[key] = text
+
+
+def prune(data):
+    """Remove the groups left empty by skipped names."""
+    for key in [k for k, v in data.items() if isinstance(v, dict)]:
+        if not prune(data[key]):
+            del data[key]
+    return data
+
+
+def strip_keys(data):
+    """Remove whitespace around keys, like the newline in older "LIGHT_FAN\\n"."""
+    if not isinstance(data, dict):
+        return data
+    result = {}
+    for key, value in data.items():
+        result.setdefault(key.strip(), strip_keys(value))
+    return result
+
+
+def add_missing(existing, generated):
+    """Add the generated names missing from existing, keeping the existing ones."""
+    for key, value in generated.items():
+        if key not in existing:
+            existing[key] = value
+        elif isinstance(existing[key], dict) and isinstance(value, dict):
+            add_missing(existing[key], value)
+    return existing
+
+
+def translate_login(old, original):
     login = old.setdefault("config", {}).setdefault("step", {}).setdefault("user", {})
-    login["description"] = load_key("CUBE90_ALEXA.HAIER_SMART_SKILLS.STEP_2", *args)
-    login.setdefault("data", {})["email"] = load_key(
-        "PET.EDIT_PET_PROFESSIONALS.EMAIL", *args
-    )
-    login["data"]["password"] = load_key("CUBE90_GLOBAL.GENERAL.PASSWORD", *args)
+    description = load_key("CUBE90_ALEXA.HAIER_SMART_SKILLS.STEP_2", original)
+    set_text(login, "description", description)
+    data = login.setdefault("data", {})
+    set_text(data, "email", load_key("PET.EDIT_PET_PROFESSIONALS.EMAIL", original))
+    set_text(data, "password", load_key("CUBE90_GLOBAL.GENERAL.PASSWORD", original))
 
 
 def main():
     hass = load_hass_translations()
     hon = load_hon_translations()
     base_path = Path(__file__).parent.parent / "custom_components/hon/translations"
-    fallback = load_json(hon.get("en", ""))
     for language in const.LANGUAGES:
         original = load_json(hon.get(language, ""))
-        old = load_json(hass.get(language, ""))
+        existing = strip_keys(load_json(hass.get(language, "")))
+        generated = {}
         for name, data in SENSOR.items():
-            add_data(old, original, fallback, data, name)
+            add_data(generated, original, data, name)
         for name, data in SELECT.items():
-            add_data(old, original, fallback, data, name, "select")
+            add_data(generated, original, data, name, "select")
         for entity, data in PROGRAMS.items():
             for name, program in data.items():
-                select = old.setdefault("entity", {}).setdefault(entity, {})
+                select = generated.setdefault("entity", {}).setdefault(entity, {})
                 select.setdefault(name, {})["state"] = load_keys(program, original)
         for entity, data in NAMES.items():
             for name, key in data.items():
-                select = old.setdefault("entity", {}).setdefault(entity, {})
-                select.setdefault(name, {})["name"] = load_key(key, original, fallback)
+                select = generated.setdefault("entity", {}).setdefault(entity, {})
+                set_text(select.setdefault(name, {}), "name", load_key(key, original))
         for name, modes in CLIMATE.items():
-            climate = old.setdefault("entity", {}).setdefault("climate", {})
+            climate = generated.setdefault("entity", {}).setdefault("climate", {})
             attr = climate.setdefault(name, {}).setdefault("state_attributes", {})
             for mode, data in modes.items():
-                mode_name = load_key(data["name"], original, fallback)
-                attr.setdefault(mode, {})["name"] = mode_name
+                mode_name = load_key(data["name"], original)
+                set_text(attr.setdefault(mode, {}), "name", mode_name)
                 if isinstance(data["state"], dict):
                     for state, key in data["state"].items():
-                        mode_state = load_key(key, original, fallback)
-                        attr[mode].setdefault("state", {})[state] = mode_state
+                        mode_state = load_key(key, original)
+                        set_text(attr[mode].setdefault("state", {}), state, mode_state)
                 else:
                     attr[mode]["state"] = load_keys(data["state"], original)
 
-        translate_login(old, original, fallback)
-        save_json(base_path / f"{language}.json", old)
+        translate_login(generated, original)
+        # Existing names are not reworded: delete an entry to regenerate it
+        translations = add_missing(existing, prune(generated))
+        save_json(base_path / f"{language}.json", translations)
 
 
 if __name__ == "__main__":

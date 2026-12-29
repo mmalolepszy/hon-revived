@@ -1,0 +1,19 @@
+"""Washing machine (WM) helpers, also used by washer-dryers (WD)."""
+
+from pyhon.parameter.base import HonParameter
+
+
+def detergent_dose_percent(setting: HonParameter | None) -> int | None:
+    """Detergent dose of the selected program, in % of the maximum dose.
+
+    Programs set a level from 0 to 4. The hOn app shows it as quarters of the
+    maximum dose recommended by the detergent maker (level 3 is 3/4); 0 means
+    no detergent (rinse, refresh). None when the program has no dose.
+    """
+    if setting is None or type(setting) is HonParameter:
+        return None
+    try:
+        level = int(float(setting.value))
+    except (TypeError, ValueError):
+        return None
+    return level * 25 if 0 <= level <= 4 else None

@@ -23,28 +23,30 @@ class HonBinarySensorEntityDescription(BinarySensorEntityDescription):
     on_value: str | float = ""
 
 
+CONNECTION = HonBinarySensorEntityDescription(
+    key="attributes.lastConnEvent.category",
+    name="Connection",
+    device_class=BinarySensorDeviceClass.CONNECTIVITY,
+    on_value="CONNECTED",
+    translation_key="connection",
+)
+
 BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
     "WM": (
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="nightWashStatus",
-            name="Current Night Wash",
+            name="Night Wash",
             on_value=1,
             icon="mdi:weather-night",
             translation_key="night_wash_current",
         ),
         HonBinarySensorEntityDescription(
             key="silentMode",
-            name="Current Silent Mode",
+            name="Silent Mode",
             on_value=1,
             icon="mdi:volume-off",
             translation_key="silent_mode_current",
-        ),
-        HonBinarySensorEntityDescription(
-            key="attributes.lastConnEvent.category",
-            name="Connection",
-            device_class=BinarySensorDeviceClass.CONNECTIVITY,
-            on_value="CONNECTED",
-            translation_key="connection",
         ),
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
@@ -127,13 +129,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
         ),
     ),
     "TD": (
-        HonBinarySensorEntityDescription(
-            key="attributes.lastConnEvent.category",
-            name="Connection",
-            device_class=BinarySensorDeviceClass.CONNECTIVITY,
-            on_value="CONNECTED",
-            translation_key="connection",
-        ),
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
@@ -156,13 +152,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
         ),
     ),
     "OV": (
-        HonBinarySensorEntityDescription(
-            key="attributes.lastConnEvent.category",
-            name="Connection",
-            device_class=BinarySensorDeviceClass.CONNECTIVITY,
-            on_value="CONNECTED",
-            translation_key="connection",
-        ),
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
@@ -226,13 +216,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
         ),
     ),
     "IH": (
-        HonBinarySensorEntityDescription(
-            key="attributes.lastConnEvent.category",
-            name="Connection",
-            device_class=BinarySensorDeviceClass.CONNECTIVITY,
-            on_value="CONNECTED",
-            translation_key="connection",
-        ),
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
@@ -287,13 +271,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
             icon="mdi:spray-bottle",
             translation_key="rinse_aid",
         ),
-        HonBinarySensorEntityDescription(
-            key="attributes.lastConnEvent.category",
-            name="Connection",
-            device_class=BinarySensorDeviceClass.CONNECTIVITY,
-            on_value="CONNECTED",
-            translation_key="connection",
-        ),
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
@@ -348,6 +326,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
         ),
     ),
     "REF": (
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="quickModeZ1",
             name="Super Cool",
@@ -424,6 +403,7 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
         ),
     ),
     "FRE": (
+        CONNECTION,
         HonBinarySensorEntityDescription(
             key="quickModeZ1",
             name="Super Cool",
@@ -471,17 +451,9 @@ class HonBinarySensorEntity(HonEntity, BinarySensorEntity):
     entity_description: HonBinarySensorEntityDescription
 
     @property
-    def is_on(self) -> bool | None:
+    def is_on(self) -> bool:
         attr = self._device.get(self.entity_description.key, None)
         value = attr.value if hasattr(attr, "value") else attr
-        if self.entity_description.key in {"nightWashStatus", "silentMode"}:
-            try:
-                if isinstance(value, bool):
-                    raise ValueError("boolean mode flag")
-                number = float(value)
-            except (OverflowError, TypeError, ValueError):
-                return None
-            return bool(number) if number in (0, 1) else None
         return bool(value == self.entity_description.on_value)
 
     @callback
