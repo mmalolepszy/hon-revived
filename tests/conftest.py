@@ -46,9 +46,13 @@ class FakeHon:
             load_appliances=getattr(api, "load_appliances", None),
         )
         self._notify: Callable[[Any], None] | None = None
+        self.closed = False
 
     async def create(self) -> "FakeHon":
         return self
+
+    async def close(self) -> None:
+        self.closed = True
 
     def subscribe_updates(self, notify: Callable[[Any], None]) -> None:
         self._notify = notify
@@ -88,6 +92,7 @@ async def setup(
         await hass.async_block_till_done()
     yield entry
     assert await hass.config_entries.async_unload(entry.entry_id)
+    assert hon.closed
     await hass.async_block_till_done()
 
 
@@ -99,3 +104,15 @@ def entity_id(hass: HomeAssistant, platform: str, unique_id: str) -> str:
     )
     assert result, unique_id
     return result
+
+
+def zone_entity_id(
+    hass: HomeAssistant, platform: str, zone: int, unique_id: str
+) -> str:
+    """Entity of a zone device (pyhon zone 1 or 2) with this unique-id suffix."""
+    return entity_id(hass, platform, f"_z{zone}{unique_id}")
+
+
+def climate_id(hass: HomeAssistant, key: str) -> str:
+    """A cellar zone's climate, on its zone device: settings.tempSel is zone 1."""
+    return zone_entity_id(hass, "climate", 2 if key.endswith("Z2") else 1, key)

@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntityDescription, SwitchEntity
@@ -9,14 +9,23 @@ from homeassistant.core import callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pyhon.parameter.base import HonParameter
 from pyhon.parameter.range import HonParameterRange
 
-from .const import DOMAIN
+from . import wine_cellar
+from .const import DOMAIN, MACH_MODE
 from .entity import HonEntity
 from .util import unique_entities
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _adjustable(setting: HonParameter) -> bool:
+    """True if the selected program offers more than one value for the setting."""
+    if isinstance(setting, HonParameterRange):
+        return setting.min < setting.max
+    return len(setting.values) > 1
 
 
 @dataclass(frozen=True)
@@ -36,6 +45,10 @@ class HonSwitchEntityDescription(SwitchEntityDescription):
 @dataclass(frozen=True)
 class HonConfigSwitchEntityDescription(SwitchEntityDescription):
     entity_category: EntityCategory = EntityCategory.CONFIG
+    # Unavailable while the selected program fixes the setting. Opt-in: some
+    # appliances take other values (the hOn app sends autoDetergentStatus 1 to a
+    # Hoover H7W whose programs all have it fixed at 0).
+    only_when_adjustable: bool = False
 
 
 SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
@@ -227,6 +240,17 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             turn_off_key="resumeProgram",
             translation_key="pause",
         ),
+        HonConfigSwitchEntityDescription(
+            # Washer dryers dry after a washing program only when startProgram
+            # carries dryProgFlag=1. Washing programs let it be 0 or 1 (default
+            # 0); drying programs fix it at 1 and wool, silk, delicates or
+            # Autoclean at 0, so the switch is only offered when adjustable.
+            key="startProgram.dryProgFlag",
+            name="Dry After Wash",
+            icon="mdi:tumble-dryer",
+            translation_key="dry_after_wash",
+            only_when_adjustable=True,
+        ),
     ),
     "DW": (
         HonControlSwitchEntityDescription(
@@ -236,6 +260,8 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             turn_on_key="startProgram",
             turn_off_key="stopProgram",
             translation_key="dish_washer",
+            # running, paused, delayed start (selected / counting down), stopping
+            on_mach_modes=(2, 3, 4, 5, 9),
         ),
         HonConfigSwitchEntityDescription(
             key="startProgram.extraDry",
@@ -417,6 +443,8 @@ async def async_setup_entry(
     entities = []
     entity: HonConfigSwitchEntity | HonControlSwitchEntity | HonSwitchEntity
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
+        if wine_cellar.cellar_zone(device):
+            continue  # sabbath mode belongs to a two-zone cellar's base device
         for description in SWITCHES.get(device.appliance_type, []):
             if isinstance(description, HonConfigSwitchEntityDescription):
                 if description.key not in device.available_settings:
@@ -494,14 +522,18 @@ class HonSwitchEntity(HonEntity, SwitchEntity):
 
 class HonControlSwitchEntity(HonEntity, SwitchEntity):
     entity_description: HonControlSwitchEntityDescription
+    _program_time_observation: tuple[str, str, int | None, bool] | None = None
 
     def _mach_mode(self) -> int | None:
         """Return the appliance's machMode when this switch follows it."""
         if self.entity_description.on_mach_modes is None:
             return None
+        return self._reported_mach_mode()
+
+    def _reported_mach_mode(self) -> int | None:
         try:
             return int(self._device.get("machMode"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
 
     @property
@@ -540,57 +572,41 @@ class HonControlSwitchEntity(HonEntity, SwitchEntity):
 
     @callback
     def _handle_coordinator_update(self, update: bool = True) -> None:
-        """Anchor estimates only when relevant device observations change."""
-        values = tuple(
-            self._device.get(key)
-            for key in (
-                "remainingTimeMM",
-                "delayTime",
-                "prCode",
-                "prPosition",
-                "programName",
-                "machMode",
-                "prPhase",
-                "active",
-                "pause",
-                "remoteCtrValid",
-            )
-        ) + (
-            self._device.connection,
+        observation = (
+            str(self._device.get("remainingTimeMM")),
+            str(self._device.get("delayTime", 0)),
+            self._reported_mach_mode(),
             self.available,
         )
-        observed = tuple((type(value), value) for value in values)
-        if observed != getattr(self, "_program_time_observation", None):
-            self._program_time_observation = observed
-            self._program_times = {}
-            remaining, delay = values[:2]
-            try:
-                if isinstance(remaining, bool) or isinstance(delay, bool):
-                    raise ValueError("boolean duration")
-                remaining, delay = float(remaining), float(delay)
-                if remaining <= 0 or delay < 0:
-                    raise ValueError("invalid duration")
-                if (
-                    self.available
-                    and not self._device.get("pause", False)
-                    and str(self._device.get("machMode")) != "3"
-                ):
-                    now = datetime.now(timezone.utc)
-                    end = now + timedelta(minutes=delay + remaining)
-                    if delay > 0:
-                        self._program_times["start_time"] = now + timedelta(
-                            minutes=delay
-                        )
-                    self._program_times["end_time"] = end
-            except (ValueError, TypeError, OverflowError):
-                # Missing/nonfinite durations cannot establish an estimate.
-                self._program_times = {}
-        if update:
-            self.schedule_update_ha_state()
+        if observation != self._program_time_observation:
+            self._program_time_observation = observation
+            self._program_times = self._estimate_program_times(*observation)
+        super()._handle_coordinator_update(update)
+
+    @staticmethod
+    def _estimate_program_times(
+        remaining_time: str, delay_time: str, mach_mode: int | None, available: bool
+    ) -> dict[str, datetime]:
+        mode = MACH_MODE.get(mach_mode) if mach_mode is not None else None
+        if not available or mode not in (None, "running", "scheduled"):
+            return {}
+        try:
+            remaining = float(remaining_time)
+            # Some devices still report a delay once execution has started.
+            delay = 0 if mode == "running" else float(delay_time)
+            if remaining <= 0 or delay < 0:
+                return {}
+            start = dt_util.utcnow() + timedelta(minutes=delay)
+            end = start + timedelta(minutes=remaining)
+        except (ValueError, OverflowError):
+            return {}
+        if delay > 0:
+            return {"start_time": start, "end_time": end}
+        return {"end_time": end}
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return observed estimates, never a fabricated actual program start."""
+    def extra_state_attributes(self) -> dict[str, datetime]:
+        """Return the estimates from the latest program time observation."""
         return self._program_times.copy()
 
 
@@ -607,19 +623,29 @@ class HonConfigSwitchEntity(HonEntity, SwitchEntity):
             else setting.value == "1"
         )
 
+    @property
+    def available(self) -> bool:
+        return super().available and self._changeable()
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        setting = self._device.settings[self.entity_description.key]
-        if type(setting) is HonParameter:
-            return
-        setting.value = setting.max if isinstance(setting, HonParameterRange) else "1"
-        self.coordinator.async_set_updated_data({})
-        self.schedule_update_ha_state()
+        self._set(on=True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        self._set(on=False)
+
+    def _changeable(self) -> bool:
+        if not self.entity_description.only_when_adjustable:
+            return True
+        return _adjustable(self._device.settings[self.entity_description.key])
+
+    def _set(self, on: bool) -> None:
         setting = self._device.settings[self.entity_description.key]
-        if type(setting) is HonParameter:
+        if type(setting) is HonParameter or not self._changeable():
             return
-        setting.value = setting.min if isinstance(setting, HonParameterRange) else "0"
+        if isinstance(setting, HonParameterRange):
+            setting.value = setting.max if on else setting.min
+        else:
+            setting.value = "1" if on else "0"
         self.coordinator.async_set_updated_data({})
         self.schedule_update_ha_state()
 
