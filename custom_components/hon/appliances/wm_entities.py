@@ -18,7 +18,6 @@ from ..entity_descriptions import (
     error_attributes,
     error_value,
     raw_machine_mode,
-    raw_program_code,
     raw_program_phase,
 )
 from . import wm
@@ -178,7 +177,7 @@ WM_SENSORS: tuple[
         icon="mdi:play",
         device_class=SensorDeviceClass.ENUM,
         translation_key="programs_wm",
-        attributes_fn=raw_program_code,
+        attributes_fn=wm.program_attributes,
     ),
     HonSensorEntityDescription(
         key="steamLevel",

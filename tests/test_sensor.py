@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from pyhon.attributes import HonAttribute
+from pyhon.commands import HonCommand
 from pyhon.parameter.fixed import HonParameterFixed
 from pyhon.troubleshooting import decode_errors
 
@@ -33,10 +34,7 @@ def device(**attributes: Any) -> Any:
 
 
 def entity(cls: type, appliance: Any, entity_description: Any) -> Any:
-    coordinator = SimpleNamespace(last_update_success=True)
-    hass = SimpleNamespace(
-        data={DOMAIN: {"test": {"coordinator": coordinator, "hon": None}}}
-    )
+    hass = SimpleNamespace(data={DOMAIN: {"test": {"coordinator": None, "hon": None}}})
     return cls(hass, SimpleNamespace(unique_id="test"), appliance, entity_description)
 
 
@@ -100,20 +98,14 @@ def test_sensor_raw_code_attribute_follows_updates(
     appliance.get = attributes.get
     appliance.settings["startProgram.program"] = SimpleNamespace(values=["cotton"])
     sensor = entity(HonSensorEntity, appliance, sensor_description)
-    expected = {attribute: 1}
-    if sensor_description.translation_key == "programs_wm":
+    expected: dict[str, int | bool] = {attribute: 1}
+    if key == "programName" and profile in {"WM", "WD"}:
         expected["program_name_ambiguous"] = False
     assert sensor.extra_state_attributes == expected
     attributes[code] = 7
     sensor._handle_coordinator_update(update=False)  # pylint: disable=protected-access
     expected[attribute] = 7
     assert sensor.extra_state_attributes == expected
-
-
-def fixed_code(value: str | int) -> HonParameterFixed:
-    return HonParameterFixed(
-        "prCode", {"typology": "fixed", "fixedValue": value}, "parameters"
-    )
 
 
 @pytest.mark.parametrize(
@@ -130,31 +122,39 @@ def fixed_code(value: str | int) -> HonParameterFixed:
     ],
 )
 def test_washer_program_shared_code(
-    profile, name, code, app_code, favourite, ambiguous
+    profile: str,
+    name: str,
+    code: str | int,
+    app_code: str | int,
+    favourite: str,
+    ambiguous: bool,
 ) -> None:
     sensor_description = next(d for d in SENSORS[profile] if d.key == "programName")
     reported = {"programName": name, "prCode": code, "machMode": 2}
     appliance = device()
     appliance.get = reported.get
     base = "cottons" if code == 201 else "care_44"
-    options = SimpleNamespace(
-        values=[base, "iot_wash_super_saving"], ids={int(code): base}
+    categories: dict[str, HonCommand] = {}
+    standard = HonCommand(
+        "startProgram",
+        {"parameters": {"prCode": {"typology": "fixed", "fixedValue": code}}},
+        appliance,
+        categories=categories,
+        category_name=f"PROGRAMS.WM_WD.{base.upper()}",
     )
-    appliance.settings["startProgram.program"] = options
-
-    standard = SimpleNamespace(parameters={"prCode": fixed_code(code)})
-    app = SimpleNamespace(
-        parameters={
-            "prCode": fixed_code(app_code),
-            "favourite": SimpleNamespace(value=favourite),
-        }
+    app = HonCommand(
+        "startProgram",
+        {
+            "parameters": {
+                "prCode": {"typology": "fixed", "fixedValue": app_code},
+                "favourite": {"typology": "fixed", "fixedValue": favourite},
+            }
+        },
+        appliance,
     )
-    appliance.commands = {
-        "startProgram": SimpleNamespace(
-            categories={base: standard, "iot_wash_super_saving": app},
-            parameters={"program": options},
-        )
-    }
+    categories.update({base: standard, "iot_wash_super_saving": app})
+    appliance.settings["startProgram.program"] = standard.parameters["program"]
+    appliance.commands = {"startProgram": standard}
     sensor = entity(HonSensorEntity, appliance, sensor_description)
     assert sensor.native_value == name
     assert sensor.extra_state_attributes == {
