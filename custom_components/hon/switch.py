@@ -8,13 +8,16 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.core import HomeAssistant
+from pyhon.appliance import HonAppliance
 from pyhon.parameter.base import HonParameter
 from pyhon.parameter.range import HonParameterRange
 
 from . import wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
+from .select import SELECTS
 from .util import unique_entities
 
 _LOGGER = logging.getLogger(__name__)
@@ -25,6 +28,26 @@ def _adjustable(setting: HonParameter) -> bool:
     if isinstance(setting, HonParameterRange):
         return setting.min < setting.max
     return len(setting.values) > 1
+
+
+async def async_program_label(hass: HomeAssistant, device: HonAppliance) -> str:
+    """Selected program as the program select shows it, in the HA language.
+
+    The hOn app history lists a started program by this name. Empty if the
+    program has no translation.
+    """
+    key = "startProgram.program"
+    setting = device.settings.get(key)
+    description = next(
+        (d for d in SELECTS.get(device.appliance_type, ()) if d.key == key), None
+    )
+    if setting is None or description is None:
+        return ""
+    translations = await async_get_translations(
+        hass, hass.config.language, "entity", [DOMAIN]
+    )
+    path = f"entity.select.{description.translation_key}.state.{setting.value}"
+    return translations.get(f"component.{DOMAIN}.{path}", "")
 
 
 @dataclass(frozen=True)
@@ -543,7 +566,12 @@ class HonControlSwitchEntity(HonEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         self._device.sync_command(self.entity_description.turn_on_key, "settings")
         self.coordinator.async_set_updated_data({})
-        await self._device.commands[self.entity_description.turn_on_key].send()
+        command = self._device.commands[self.entity_description.turn_on_key]
+        if self.entity_description.turn_on_key == "startProgram":
+            # Sent by pyhon-revived releases that have program_label, else unused
+            label = await async_program_label(self._hass, self._device)
+            command.program_label = label  # type: ignore[attr-defined,unused-ignore]
+        await command.send()
         if self._mach_mode() is None:
             self._device.attributes[self.entity_description.key] = True
         self.schedule_update_ha_state()
