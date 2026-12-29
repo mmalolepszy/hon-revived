@@ -8,6 +8,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 from pyhon.appliance import HonAppliance
+from pyhon.parameter.fixed import HonParameterFixed
 
 from .const import DOMAIN
 from .entity import HonEntity
@@ -54,6 +55,18 @@ BUTTONS: dict[str, tuple[ButtonEntityDescription, ...]] = {
     ),
 }
 
+# Settings with a fixed value that trigger an action on the appliance when sent.
+SETTING_BUTTONS: dict[str, tuple[ButtonEntityDescription, ...]] = {
+    "DW": (
+        ButtonEntityDescription(
+            key="openDoor",
+            name="Open Door Now",
+            icon="mdi:door-open",
+            translation_key="open_door",
+        ),
+    ),
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -65,6 +78,11 @@ async def async_setup_entry(
                 continue
             entity = HonButtonEntity(hass, entry, device, description)
             entities.append(entity)
+        for description in SETTING_BUTTONS.get(device.appliance_type, []):
+            setting = device.settings.get(f"settings.{description.key}")
+            if not isinstance(setting, HonParameterFixed):
+                continue
+            entities.append(HonSettingButtonEntity(hass, entry, device, description))
         entities.append(HonDeviceInfo(hass, entry, device))
         entities.append(HonDataArchive(hass, entry, device))
     async_add_entities(entities)
@@ -86,6 +104,13 @@ class HonButtonEntity(HonEntity, ButtonEntity):
         )
 
 
+class HonSettingButtonEntity(HonButtonEntity):
+    async def async_press(self) -> None:
+        await self._device.commands["settings"].send_specific(
+            [self.entity_description.key]
+        )
+
+
 class HonDeviceInfo(HonEntity, ButtonEntity):
     def __init__(
         self, hass: HomeAssistant, entry: ConfigEntry, device: HonAppliance
@@ -103,7 +128,7 @@ class HonDeviceInfo(HonEntity, ButtonEntity):
         persistent_notification.create(
             self._hass, f"````\n```\n{self._device.diagnose}\n```\n````", title
         )
-        _LOGGER.info(self._device.diagnose.replace(" ", "\u200B "))
+        _LOGGER.info(self._device.diagnose.replace(" ", "\u200b "))
 
 
 class HonDataArchive(HonEntity, ButtonEntity):
@@ -126,7 +151,7 @@ class HonDataArchive(HonEntity, ButtonEntity):
         title = f"{self._device.nick_name} Data Archive"
         text = (
             f'<a href="/local/{data}" target="_blank">{data}</a> <br/><br/> '
-            f"Use this data for [GitHub Issues of Haier hOn](https://github.com/mmalolepszy/hon-revived).<br/>"
+            f"Use this data for [GitHub Issues of Haier hOn Revived](https://github.com/mmalolepszy/hon-revived).<br/>"
             f"Or add it to the [hon-test-data collection](https://github.com/mmalolepszy/hon-test-data)."
         )
         persistent_notification.create(self._hass, text, title)
