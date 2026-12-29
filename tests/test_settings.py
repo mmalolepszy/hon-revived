@@ -52,20 +52,20 @@ def test_number_setting_native_value(reported: Any, expected: float | None) -> N
     device.get.assert_called_once_with("test")
 
 
-async def test_number_setting_reads_converted_zero() -> None:
+async def test_number_setting_updates_to_zero() -> None:
     api = MagicMock()
     api.load_attributes = AsyncMock(
-        return_value={"shadow": {"parameters": {"test": {"parNewVal": "0"}}}}
+        return_value={"shadow": {"parameters": {"test": {"parNewVal": "5"}}}}
     )
     appliance = HonAppliance(api, {})
     await appliance.load_attributes()
-    assert type(appliance.get("test")) is int
-    assert appliance.get("test") == 0
-
     parameter = HonParameterRange("test", RANGE, "parameters")
     entity = create_entity(HonNumberEntity, "settings.test", "settings", parameter)
     entity._device.get.side_effect = appliance.get  # pylint: disable=protected-access
+    assert entity.native_value == 5.0
 
+    appliance.update_parameters([{"parName": "test", "parNewVal": "0"}])
+    assert appliance.get("test") == 0
     assert entity.native_value == 0.0
 
 
