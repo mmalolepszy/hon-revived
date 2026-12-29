@@ -1,5 +1,4 @@
 import logging
-import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -11,14 +10,21 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 from pyhon.parameter.base import HonParameter
-from pyhon.parameter.enum import HonParameterEnum
 from pyhon.parameter.range import HonParameterRange
 
+from . import wine_cellar
 from .const import DOMAIN
 from .entity import HonEntity
 from .util import unique_entities
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _adjustable(setting: HonParameter) -> bool:
+    """True if the selected program offers more than one value for the setting."""
+    if isinstance(setting, HonParameterRange):
+        return setting.min < setting.max
+    return len(setting.values) > 1
 
 
 @dataclass(frozen=True)
@@ -38,29 +44,10 @@ class HonSwitchEntityDescription(SwitchEntityDescription):
 @dataclass(frozen=True)
 class HonConfigSwitchEntityDescription(SwitchEntityDescription):
     entity_category: EntityCategory = EntityCategory.CONFIG
-    binary_only: bool = False
-
-
-def _binary_value(value: Any) -> float | None:
-    if isinstance(value, bool):
-        return None
-    try:
-        number = float(value)
-    except (ValueError, TypeError, OverflowError):
-        return None
-    return number if math.isfinite(number) else None
-
-
-def _writable_binary(setting: HonParameter | None) -> bool:
-    if isinstance(setting, HonParameterRange):
-        return (
-            _binary_value(setting.min) == 0
-            and _binary_value(setting.max) == 1
-            and _binary_value(setting.step) == 1
-        )
-    if isinstance(setting, HonParameterEnum):
-        return set(setting.values) == {"0", "1"}
-    return False
+    # Unavailable while the selected program fixes the setting. Opt-in: some
+    # appliances take other values (the hOn app sends autoDetergentStatus 1 to a
+    # Hoover H7W whose programs all have it fixed at 0).
+    only_when_adjustable: bool = False
 
 
 SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
@@ -160,14 +147,14 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             name="Night Wash",
             icon="mdi:weather-night",
             translation_key="night_wash",
-            binary_only=True,
+            only_when_adjustable=True,
         ),
         HonConfigSwitchEntityDescription(
             key="startProgram.silentMode",
             name="Silent Mode",
             icon="mdi:volume-off",
             translation_key="silent_mode",
-            binary_only=True,
+            only_when_adjustable=True,
         ),
         HonConfigSwitchEntityDescription(
             key="startProgram.goodNight",
@@ -266,6 +253,17 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             turn_off_key="resumeProgram",
             translation_key="pause",
         ),
+        HonConfigSwitchEntityDescription(
+            # Washer dryers dry after a washing program only when startProgram
+            # carries dryProgFlag=1. Washing programs let it be 0 or 1 (default
+            # 0); drying programs fix it at 1 and wool, silk, delicates or
+            # Autoclean at 0, so the switch is only offered when adjustable.
+            key="startProgram.dryProgFlag",
+            name="Dry After Wash",
+            icon="mdi:tumble-dryer",
+            translation_key="dry_after_wash",
+            only_when_adjustable=True,
+        ),
     ),
     "DW": (
         HonControlSwitchEntityDescription(
@@ -275,6 +273,8 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             turn_on_key="startProgram",
             turn_off_key="stopProgram",
             translation_key="dish_washer",
+            # running, paused, delayed start (selected / counting down), stopping
+            on_mach_modes=(2, 3, 4, 5, 9),
         ),
         HonConfigSwitchEntityDescription(
             key="startProgram.extraDry",
@@ -456,13 +456,11 @@ async def async_setup_entry(
     entities = []
     entity: HonConfigSwitchEntity | HonControlSwitchEntity | HonSwitchEntity
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
+        if wine_cellar.cellar_zone(device):
+            continue  # sabbath mode belongs to a two-zone cellar's base device
         for description in SWITCHES.get(device.appliance_type, []):
             if isinstance(description, HonConfigSwitchEntityDescription):
                 if description.key not in device.available_settings:
-                    continue
-                if description.binary_only and not _writable_binary(
-                    device.settings.get(description.key)
-                ):
                     continue
                 entity = HonConfigSwitchEntity(hass, entry, device, description)
             elif isinstance(description, HonControlSwitchEntityDescription):
@@ -598,22 +596,8 @@ class HonConfigSwitchEntity(HonEntity, SwitchEntity):
     entity_description: HonConfigSwitchEntityDescription
 
     @property
-    def available(self) -> bool:
-        if self.entity_description.binary_only:
-            return super().available and _writable_binary(
-                self._device.settings.get(self.entity_description.key)
-            )
-        return super().available
-
-    @property
     def is_on(self) -> bool | None:
         """Return True if entity is on."""
-        if self.entity_description.binary_only:
-            setting = self._device.settings.get(self.entity_description.key)
-            if setting is None or not _writable_binary(setting):
-                return None
-            value = _binary_value(setting.value)
-            return value == 1 if value in (0, 1) else None
         setting = self._device.settings[self.entity_description.key]
         return (
             setting.value != setting.min
@@ -621,35 +605,29 @@ class HonConfigSwitchEntity(HonEntity, SwitchEntity):
             else setting.value == "1"
         )
 
+    @property
+    def available(self) -> bool:
+        return super().available and self._changeable()
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        if self.entity_description.binary_only:
-            setting = self._device.settings.get(self.entity_description.key)
-            if setting is None or not _writable_binary(setting):
-                return
-            setting.value = 1 if isinstance(setting, HonParameterRange) else "1"
-            self.coordinator.async_set_updated_data({})
-            self.schedule_update_ha_state()
-            return
-        setting = self._device.settings[self.entity_description.key]
-        if type(setting) is HonParameter:
-            return
-        setting.value = setting.max if isinstance(setting, HonParameterRange) else "1"
-        self.coordinator.async_set_updated_data({})
-        self.schedule_update_ha_state()
+        self._set(on=True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        if self.entity_description.binary_only:
-            setting = self._device.settings.get(self.entity_description.key)
-            if setting is None or not _writable_binary(setting):
-                return
-            setting.value = 0 if isinstance(setting, HonParameterRange) else "0"
-            self.coordinator.async_set_updated_data({})
-            self.schedule_update_ha_state()
-            return
+        self._set(on=False)
+
+    def _changeable(self) -> bool:
+        if not self.entity_description.only_when_adjustable:
+            return True
+        return _adjustable(self._device.settings[self.entity_description.key])
+
+    def _set(self, on: bool) -> None:
         setting = self._device.settings[self.entity_description.key]
-        if type(setting) is HonParameter:
+        if type(setting) is HonParameter or not self._changeable():
             return
-        setting.value = setting.min if isinstance(setting, HonParameterRange) else "0"
+        if isinstance(setting, HonParameterRange):
+            setting.value = setting.max if on else setting.min
+        else:
+            setting.value = "1" if on else "0"
         self.coordinator.async_set_updated_data({})
         self.schedule_update_ha_state()
 
