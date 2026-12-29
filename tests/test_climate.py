@@ -17,6 +17,7 @@ from custom_components.hon.climate import (
     CLIMATES,
     HonACClimateEntity,
     HonClimateEntity,
+    HonFridgeClimateEntity,
 )
 from custom_components.hon.const import DOMAIN
 
@@ -26,6 +27,10 @@ ENTITIES = [
     ),
     pytest.param(
         HonClimateEntity, CLIMATES["OV"][0], "settings.tempSel", "temp", id="OV"
+    ),
+    # The reported value, not the settings command (hon#66)
+    pytest.param(
+        HonFridgeClimateEntity, CLIMATES["REF"][0], "tempSelZ1", "tempZ1", id="REF"
     ),
 ]
 
@@ -39,6 +44,7 @@ def create_entity(
         get=data.get,
         settings={
             "settings.tempSel": temperature,
+            "settings.tempSelZ1": temperature,
             "settings.machMode": SimpleNamespace(values=["0"]),
             "startProgram.program": SimpleNamespace(values=[]),
         },
@@ -86,6 +92,15 @@ async def test_temperatures(
     assert entity.state_attributes["temperature"] == 25.0
     assert entity.state_attributes["current_temperature"] is None
     assert not [r for r in caplog.records if r.levelname == "WARNING"]
+
+
+async def test_fridge_without_measured_temperature(hass: HomeAssistant) -> None:
+    # ref_10009 reports no tempZ1 (hon#66)
+    entity = create_entity(
+        hass, HonFridgeClimateEntity, CLIMATES["REF"][0], {"tempSelZ1": "5"}
+    )
+    assert entity.target_temperature == 5.0
+    assert entity.current_temperature is None
 
 
 def fixed(value: str) -> dict[str, Any]:
