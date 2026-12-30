@@ -2836,6 +2836,9 @@
             "delay_time": {
                 "name": "Opóźniony Start"
             },
+            "delay_end": {
+                "name": "Program zakończy się za"
+            },
             "water_hard": {
                 "name": "Twardość wody"
             },

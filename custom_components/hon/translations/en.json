@@ -2922,6 +2922,9 @@
             "delay_time": {
                 "name": "Delay Start"
             },
+            "delay_end": {
+                "name": "Program will finish in"
+            },
             "water_hard": {
                 "name": "Water hardness"
             },

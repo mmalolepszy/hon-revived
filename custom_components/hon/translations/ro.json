@@ -2806,6 +2806,9 @@
             "delay_time": {
                 "name": "Pornire întârziată"
             },
+            "delay_end": {
+                "name": "Programul se va finaliza în"
+            },
             "water_hard": {
                 "name": "Duritate apă"
             },

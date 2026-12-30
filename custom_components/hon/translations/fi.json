@@ -2787,6 +2787,9 @@
             "delay_time": {
                 "name": "Viivästetty käynnistys"
             },
+            "delay_end": {
+                "name": "Ohjelma päättyy"
+            },
             "water_hard": {
                 "name": "Veden kovuus"
             },

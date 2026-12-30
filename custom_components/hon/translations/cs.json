@@ -2807,6 +2807,9 @@
             "delay_time": {
                 "name": "Odložené spuštění"
             },
+            "delay_end": {
+                "name": "Program skončí za"
+            },
             "water_hard": {
                 "name": "Tvrdost vody"
             },

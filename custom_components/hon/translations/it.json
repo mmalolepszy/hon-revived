@@ -1237,7 +1237,7 @@
                 }
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Ritarda avvio"
             },
             "suggested_load": {
                 "name": "Capacità di carico"
@@ -2636,7 +2636,7 @@
                 "name": "Keep Fresh"
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Ritarda avvio"
             },
             "rapid_mode": {
                 "name": "Modalità rapida"
@@ -2804,7 +2804,10 @@
                 "name": "Temperatura"
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Ritarda avvio"
+            },
+            "delay_end": {
+                "name": "Il programma finirà in"
             },
             "water_hard": {
                 "name": "Durezza acqua"

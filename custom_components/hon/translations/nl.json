@@ -2806,6 +2806,9 @@
             "delay_time": {
                 "name": "Vertraag Start"
             },
+            "delay_end": {
+                "name": "Programma eindigt over"
+            },
             "water_hard": {
                 "name": "Waterhardheid"
             },

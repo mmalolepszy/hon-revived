@@ -37,7 +37,7 @@ NUMBERS: dict[str, tuple[NumberEntityDescription, ...]] = {
             name="Delay Time",
             icon="mdi:timer-plus",
             native_unit_of_measurement=UnitOfTime.MINUTES,
-            translation_key="delay_time",
+            translation_key="delay_end",
         ),
         HonConfigNumberEntityDescription(
             key="startProgram.rinseIterations",

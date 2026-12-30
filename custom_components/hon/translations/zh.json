@@ -2792,6 +2792,9 @@
             "delay_time": {
                 "name": "延时启动"
             },
+            "delay_end": {
+                "name": "程序的完成时间将为"
+            },
             "water_hard": {
                 "name": "水的硬度"
             },

@@ -2854,6 +2854,9 @@
             "delay_time": {
                 "name": "Início adiado"
             },
+            "delay_end": {
+                "name": "O programa irá terminar em"
+            },
             "water_hard": {
                 "name": "Dureza da água"
             },

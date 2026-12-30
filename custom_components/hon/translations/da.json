@@ -2787,6 +2787,9 @@
             "delay_time": {
                 "name": "Timerstart"
             },
+            "delay_end": {
+                "name": "Programmet slutter om"
+            },
             "water_hard": {
                 "name": "Vandets hårdhed"
             },

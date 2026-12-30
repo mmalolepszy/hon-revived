@@ -2793,6 +2793,9 @@
             "delay_time": {
                 "name": "Delay Start"
             },
+            "delay_end": {
+                "name": "A program befejeződik"
+            },
             "water_hard": {
                 "name": "Water hardness"
             },

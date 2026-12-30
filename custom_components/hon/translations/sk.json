@@ -2806,6 +2806,9 @@
             "delay_time": {
                 "name": "Odložený štart"
             },
+            "delay_end": {
+                "name": "Program sa skončí o"
+            },
             "water_hard": {
                 "name": "Tvrdosť vody"
             },

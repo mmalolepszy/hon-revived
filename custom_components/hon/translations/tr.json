@@ -2806,6 +2806,9 @@
             "delay_time": {
                 "name": "Gecikmeli Başlatma"
             },
+            "delay_end": {
+                "name": "Program bitişi"
+            },
             "water_hard": {
                 "name": "Su sertliği"
             },

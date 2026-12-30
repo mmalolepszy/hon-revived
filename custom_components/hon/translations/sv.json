@@ -2787,6 +2787,9 @@
             "delay_time": {
                 "name": "Fördröjd start"
             },
+            "delay_end": {
+                "name": "Programmet avslutas om"
+            },
             "water_hard": {
                 "name": "Vattenhårdhet"
             },

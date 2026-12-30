@@ -2804,6 +2804,9 @@
             "delay_time": {
                 "name": "Odgoda početka"
             },
+            "delay_end": {
+                "name": "Program će završiti za"
+            },
             "water_hard": {
                 "name": "Tvrdoća vode"
             },
