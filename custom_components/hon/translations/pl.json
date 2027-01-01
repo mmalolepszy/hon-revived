@@ -2810,6 +2810,9 @@
             },
             "filter_replacement": {
                 "name": "Wymiana filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Zdalne sterowanie włączone"
             }
         },
         "button": {

@@ -2781,6 +2781,9 @@
             },
             "filter_replacement": {
                 "name": "Αντικατάσταση φίλτρου"
+            },
+            "remote_control_enabled": {
+                "name": "Τηλεχειριστήριο ενεργοποιημένο"
             }
         },
         "button": {

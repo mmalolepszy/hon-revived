@@ -2770,6 +2770,9 @@
             },
             "filter_replacement": {
                 "name": "Filter replacement"
+            },
+            "remote_control_enabled": {
+                "name": "Távirányító bekapcsolva"
             }
         },
         "button": {

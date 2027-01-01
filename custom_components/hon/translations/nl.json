@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Filter vervangen"
+            },
+            "remote_control_enabled": {
+                "name": "Afstandsbediening aan"
             }
         },
         "button": {

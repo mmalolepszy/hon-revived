@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Filtre değişimi"
+            },
+            "remote_control_enabled": {
+                "name": "Uzaktan kumanda açık"
             }
         },
         "button": {

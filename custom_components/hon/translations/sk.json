@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Výmena filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Diaľkové ovládanie zapnuté"
             }
         },
         "button": {

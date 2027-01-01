@@ -2822,6 +2822,9 @@
             },
             "buzzer_disabled": {
                 "name": "Buzzer Desativado"
+            },
+            "remote_control_enabled": {
+                "name": "Controlo remoto ligado"
             }
         },
         "button": {

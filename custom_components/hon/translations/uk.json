@@ -2820,6 +2820,9 @@
             },
             "buzzer_disabled": {
                 "name": "Звуковий сигнал вимкнено"
+            },
+            "remote_control_enabled": {
+                "name": "Дистанційне керування увімкнено"
             }
         },
         "button": {
