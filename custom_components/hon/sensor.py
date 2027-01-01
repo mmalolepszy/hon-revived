@@ -127,11 +127,15 @@ class HonConfigSensorEntity(HonEntity, SensorEntity):
         value: float | str
         if self.entity_description.state_class is not None:
             if sensor and sensor.value:
-                value = (
-                    float(sensor.value)
-                    if "." in str(sensor.value)
-                    else int(sensor.value)
-                )
+                try:
+                    value = (
+                        float(sensor.value)
+                        if "." in str(sensor.value)
+                        else int(sensor.value)
+                    )
+                except ValueError:
+                    # The cloud can send a placeholder such as "TBD"
+                    return None
             else:
                 value = 0
         elif sensor is not None:
