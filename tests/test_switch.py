@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
+from homeassistant.core import HomeAssistant
 from pyhon.parameter.base import HonParameter
 from pyhon.parameter.enum import HonParameterEnum
 from pyhon.parameter.fixed import HonParameterFixed
@@ -17,6 +18,7 @@ from custom_components.hon.switch import (
     HonConfigSwitchEntityDescription,
     HonControlSwitchEntity,
     HonControlSwitchEntityDescription,
+    async_program_label,
 )
 
 APPLIANCE_TYPES = ["WM", "TD", "WD", "DW"]
@@ -260,3 +262,61 @@ def test_washer_dryer_offers_dry_after_wash_only_when_adjustable() -> None:
     # fixed 1 in drying programs and 0 in wool/silk/delicates: never override
     assert dry_after_wash.only_when_adjustable is True
     assert "startProgram.dryProgFlag" not in by_type["WM"]
+
+
+def program_device(
+    appliance_type: str, program: str, favourite: bool = False
+) -> SimpleNamespace:
+    setting = SimpleNamespace(value=program)
+    parameters = {"favourite": SimpleNamespace(value="1")} if favourite else {}
+    return SimpleNamespace(
+        appliance_type=appliance_type,
+        settings={"startProgram.program": setting},
+        commands={"startProgram": SimpleNamespace(parameters=parameters)},
+    )
+
+
+@pytest.mark.parametrize(
+    "language,appliance_type,program,label",
+    [
+        ("en", "WD", "hqd_cottons", "Cotton"),
+        ("it", "WD", "hqd_cottons", "Cotone"),
+        ("it", "WM", "hqd_spin", "Centrifuga"),
+        ("en", "WD", "no_such_program", ""),
+    ],
+)
+async def test_program_label(
+    hass: HomeAssistant, language: str, appliance_type: str, program: str, label: str
+) -> None:
+    hass.config.language = language
+    device = program_device(appliance_type, program)
+    assert await async_program_label(hass, device) == label
+
+
+@pytest.mark.parametrize("name", ["My towels", "hqd_cottons"])
+async def test_program_label_of_favourite(hass: HomeAssistant, name: str) -> None:
+    device = program_device("WD", name, favourite=True)
+    assert await async_program_label(hass, device) == name
+
+
+async def test_start_sets_program_label(hass: HomeAssistant) -> None:
+    # pylint: disable=protected-access
+    sent: list[str] = []
+
+    async def send() -> bool:
+        sent.append(command.program_label)
+        return True
+
+    command = SimpleNamespace(program_label="", parameters={}, send=send)
+    switch = cycle_switch("WD", {"machMode": 1})
+    switch._device.commands = {"startProgram": command}
+    switch._device.settings = program_device("WD", "hqd_cottons").settings
+    switch._device.appliance_type = "WD"
+    switch._device.sync_command = lambda *_: None
+    switch.coordinator = SimpleNamespace(async_set_updated_data=lambda data: None)
+    switch.schedule_update_ha_state = lambda: None  # type: ignore[method-assign]
+    switch._hass = hass
+
+    await switch.async_turn_on()
+
+    assert sent == ["Cotton"]
