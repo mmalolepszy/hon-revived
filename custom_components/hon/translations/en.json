@@ -1295,11 +1295,17 @@
             "delay_time": {
                 "name": "Delay Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Suggested wash and dry load limit"
+            },
             "suggested_load": {
                 "name": "Load capacity"
             },
             "energy_label": {
                 "name": "Energy efficiency"
+            },
+            "remaining_rinses": {
+                "name": "Remaining rinses"
             },
             "det_dust": {
                 "name": "Suggested powder detergent dose"
@@ -1318,6 +1324,15 @@
             },
             "humidity": {
                 "name": "Humidity"
+            },
+            "temperature_usage_0_30": {
+                "name": "Wash cycles at 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Wash cycles at 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Wash cycles at 60–90 °C"
             },
             "cycles_total": {
                 "name": "Cycles Total"
@@ -2736,6 +2751,9 @@
             "self_clean_56": {
                 "name": "Steri-Clean 56°C"
             },
+            "night_wash": {
+                "name": "Night wash"
+            },
             "silent_mode": {
                 "name": "Silent mode"
             },
@@ -2815,6 +2833,12 @@
             },
             "still_hot": {
                 "name": "Still hot"
+            },
+            "night_wash": {
+                "name": "Night wash"
+            },
+            "silent_mode": {
+                "name": "Silent mode"
             },
             "pan_status": {
                 "name": "Pan"

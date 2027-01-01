@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Campana extractora"
+            },
+            "night_wash": {
+                "name": "Ciclo nocturno"
             }
         },
         "binary_sensor": {
@@ -2781,6 +2784,15 @@
             },
             "filter_replacement": {
                 "name": "Sustitución del filtro"
+            },
+            "remote_control_enabled": {
+                "name": "Control remoto encendido"
+            },
+            "night_wash": {
+                "name": "Ciclo nocturno"
+            },
+            "silent_mode": {
+                "name": "Modo silencioso"
             }
         },
         "button": {

@@ -1239,11 +1239,17 @@
             "delay_time": {
                 "name": "Utilizzo nelle ore notturne"
             },
+            "wash_dry_load_limit": {
+                "name": "Carico massimo consigliato per lavaggio e asciugatura"
+            },
             "suggested_load": {
                 "name": "Capacità di carico"
             },
             "energy_label": {
                 "name": "Efficienza energetica"
+            },
+            "remaining_rinses": {
+                "name": "Risciacqui residui"
             },
             "det_dust": {
                 "name": "Dose consigliata di detersivo in polvere"
@@ -1262,6 +1268,15 @@
             },
             "humidity": {
                 "name": "Umidità"
+            },
+            "temperature_usage_0_30": {
+                "name": "Cicli di lavaggio a 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Cicli di lavaggio a 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Cicli di lavaggio a 60–90 °C"
             },
             "cycles_total": {
                 "name": "Cicli Totale"
@@ -2653,6 +2668,9 @@
             "self_clean_56": {
                 "name": "Steri-Clean 56°C"
             },
+            "night_wash": {
+                "name": "Lavaggio notturno"
+            },
             "silent_mode": {
                 "name": "Modalità silenziosa"
             },
@@ -2733,11 +2751,20 @@
             "still_hot": {
                 "name": "Ancora caldo"
             },
+            "night_wash": {
+                "name": "Lavaggio notturno"
+            },
+            "silent_mode": {
+                "name": "Modalità silenziosa"
+            },
             "pan_status": {
                 "name": "Pentola"
             },
             "remote_control": {
                 "name": "远程控制"
+            },
+            "remote_control_enabled": {
+                "name": "Controllo remoto abilitato"
             },
             "rinse_aid": {
                 "name": "Livello Brillantante"

@@ -2713,6 +2713,9 @@
             },
             "hood": {
                 "name": "Витяжка"
+            },
+            "night_wash": {
+                "name": "Нічне прання"
             }
         },
         "binary_sensor": {
@@ -2820,6 +2823,15 @@
             },
             "buzzer_disabled": {
                 "name": "Звуковий сигнал вимкнено"
+            },
+            "remote_control_enabled": {
+                "name": "Дистанційне керування увімкнено"
+            },
+            "night_wash": {
+                "name": "Нічне прання"
+            },
+            "silent_mode": {
+                "name": "Режим Тихий"
             }
         },
         "button": {

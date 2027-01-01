@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Emhætte"
+            },
+            "night_wash": {
+                "name": "Natvask"
             }
         },
         "binary_sensor": {
@@ -2764,6 +2767,15 @@
             },
             "filter_replacement": {
                 "name": "Udskiftning af filter"
+            },
+            "remote_control_enabled": {
+                "name": "Fjernstyring til"
+            },
+            "night_wash": {
+                "name": "Natvask"
+            },
+            "silent_mode": {
+                "name": "Stille tilstand"
             }
         },
         "button": {

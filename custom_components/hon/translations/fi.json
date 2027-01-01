@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Liesituuletin"
+            },
+            "night_wash": {
+                "name": "Yöpesu"
             }
         },
         "binary_sensor": {
@@ -2764,6 +2767,15 @@
             },
             "filter_replacement": {
                 "name": "Suodattimen vaihto"
+            },
+            "remote_control_enabled": {
+                "name": "Etäohjaus päällä"
+            },
+            "night_wash": {
+                "name": "Yöpesu"
+            },
+            "silent_mode": {
+                "name": "Äänetön tila"
             }
         },
         "button": {

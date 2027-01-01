@@ -2689,6 +2689,9 @@
             },
             "hood": {
                 "name": "机盖"
+            },
+            "night_wash": {
+                "name": "过夜循环"
             }
         },
         "binary_sensor": {
@@ -2769,6 +2772,15 @@
             },
             "filter_replacement": {
                 "name": "更换过滤器"
+            },
+            "remote_control_enabled": {
+                "name": "远程控制开"
+            },
+            "night_wash": {
+                "name": "过夜循环"
+            },
+            "silent_mode": {
+                "name": "夜静模式"
             }
         },
         "button": {

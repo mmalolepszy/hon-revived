@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 
 from . import const
+from .appliances import ac
 from .const import DOMAIN
 from .entity import HonEntity
 from .util import unique_entities, get_readable
@@ -317,6 +318,7 @@ class HonSelectEntity(HonEntity, SelectEntity):
         if command == "settings":
             await self._device.commands[command].send_specific([parameter])
         else:
+            ac.keep_user_preferences(self._device)
             await self._device.commands[command].send()
             self._device.sync_command(command, "settings")
         self.coordinator.async_set_updated_data({})

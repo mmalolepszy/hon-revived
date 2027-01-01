@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Napa"
+            },
+            "night_wash": {
+                "name": "Ciklus preko noći"
             }
         },
         "binary_sensor": {
@@ -2781,6 +2784,15 @@
             },
             "filter_replacement": {
                 "name": "Zamjena filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje uključeno"
+            },
+            "night_wash": {
+                "name": "Ciklus preko noći"
+            },
+            "silent_mode": {
+                "name": "Tihi način rada"
             }
         },
         "button": {

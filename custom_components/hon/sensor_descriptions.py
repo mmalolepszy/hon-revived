@@ -16,6 +16,7 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityCategory
 
 from . import const, maintenance, wine_cellar
+from .appliances import wm
 from .appliances.wm_entities import WM_SENSORS
 from .entity_descriptions import (
     HonConfigSensorEntityDescription,
@@ -757,7 +758,16 @@ SENSORS: dict[str, tuple[SensorEntityDescription, ...]] = {
         ),
     ),
 }
-SENSORS["WD"] = unique_entities(SENSORS["WM"], SENSORS["TD"])
+SENSORS["WD"] = unique_entities(SENSORS["WM"], SENSORS["TD"]) + (
+    HonConfigSensorEntityDescription(
+        key="startProgram.suggestedLoadWD",
+        name="Suggested Wash and Dry Load Limit",
+        icon="mdi:weight-kilogram",
+        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        translation_key="wash_dry_load_limit",
+        value_fn=wm.suggested_load,
+    ),
+)
 
 
 def _maintenance_counter(

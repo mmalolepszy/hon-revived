@@ -1,6 +1,28 @@
 """Washing machine (WM) helpers, also used by washer-dryers (WD)."""
 
+from collections.abc import Callable
+
+from pyhon.appliance import HonAppliance
 from pyhon.parameter.base import HonParameter
+
+
+def has_program_option(name: str) -> Callable[[HonAppliance], bool]:
+    """exists_fn for the status of a program option.
+
+    Washers also report the status of options none of their programs has.
+    """
+    return lambda device: f"startProgram.{name}" in device.available_settings
+
+
+def suggested_load(setting: HonParameter | None) -> float | None:
+    """Return the selected program's load limit when available."""
+    if setting is None or isinstance(setting.value, bool):
+        return None
+    try:
+        load = float(setting.value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return load if 0 < load < float("inf") else None
 
 
 def detergent_dose_percent(setting: HonParameter | None) -> int | None:
