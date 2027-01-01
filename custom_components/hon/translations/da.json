@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Udskiftning af filter"
+            },
+            "remote_control_enabled": {
+                "name": "Fjernstyring til"
             }
         },
         "button": {
@@ -2786,9 +2789,6 @@
             },
             "delay_time": {
                 "name": "Timerstart"
-            },
-            "delay_end": {
-                "name": "Programmet slutter om"
             },
             "water_hard": {
                 "name": "Vandets hårdhed"

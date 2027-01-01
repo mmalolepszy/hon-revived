@@ -2822,6 +2822,9 @@
             },
             "buzzer_disabled": {
                 "name": "Buzzer Desativado"
+            },
+            "remote_control_enabled": {
+                "name": "Controlo remoto ligado"
             }
         },
         "button": {
@@ -2853,9 +2856,6 @@
             },
             "delay_time": {
                 "name": "Início adiado"
-            },
-            "delay_end": {
-                "name": "O programa irá terminar em"
             },
             "water_hard": {
                 "name": "Dureza da água"

@@ -2770,6 +2770,9 @@
             },
             "filter_replacement": {
                 "name": "Filter replacement"
+            },
+            "remote_control_enabled": {
+                "name": "Távirányító bekapcsolva"
             }
         },
         "button": {
@@ -2792,9 +2795,6 @@
             },
             "delay_time": {
                 "name": "Delay Start"
-            },
-            "delay_end": {
-                "name": "A program befejeződik"
             },
             "water_hard": {
                 "name": "Water hardness"

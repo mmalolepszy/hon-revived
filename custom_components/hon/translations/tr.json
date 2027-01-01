@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Filtre değişimi"
+            },
+            "remote_control_enabled": {
+                "name": "Uzaktan kumanda açık"
             }
         },
         "button": {
@@ -2805,9 +2808,6 @@
             },
             "delay_time": {
                 "name": "Gecikmeli Başlatma"
-            },
-            "delay_end": {
-                "name": "Program bitişi"
             },
             "water_hard": {
                 "name": "Su sertliği"

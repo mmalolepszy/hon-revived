@@ -2807,9 +2807,6 @@
             "delay_time": {
                 "name": "Einschaltverzögerung"
             },
-            "delay_end": {
-                "name": "Programm endet in"
-            },
             "water_hard": {
                 "name": "Wasserhärte"
             },

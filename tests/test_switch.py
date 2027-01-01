@@ -1,6 +1,8 @@
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock, patch
 
 import pytest
 from pyhon.parameter.base import HonParameter
@@ -18,18 +20,24 @@ from custom_components.hon.switch import (
 )
 
 APPLIANCE_TYPES = ["WM", "TD", "WD", "DW"]
+NOW = datetime(2026, 10, 25, 0, 30, tzinfo=UTC)
 
 
-def cycle_switch(appliance_type: str, **data: Any) -> HonControlSwitchEntity:
+def cycle_switch(
+    appliance_type: str, data: dict[str, Any], key: str = "active"
+) -> HonControlSwitchEntity:
     """Create the cycle switch of an appliance reporting the given data."""
     description = next(
         description
         for description in SWITCHES[appliance_type]
         if isinstance(description, HonControlSwitchEntityDescription)
-        and description.key == "active"
+        and description.key == key
     )
-    device = SimpleNamespace(unique_id="test", get=data.get)
-    hass = SimpleNamespace(data={DOMAIN: {"test": {"coordinator": None, "hon": None}}})
+    device = SimpleNamespace(unique_id="test", get=data.get, connection=True)
+    coordinator = SimpleNamespace(last_update_success=True)
+    hass = SimpleNamespace(
+        data={DOMAIN: {"test": {"coordinator": coordinator, "hon": None}}}
+    )
     entry = SimpleNamespace(unique_id="test")
     return HonControlSwitchEntity(hass, entry, device, description)
 
@@ -37,7 +45,8 @@ def cycle_switch(appliance_type: str, **data: Any) -> HonControlSwitchEntity:
 @pytest.mark.parametrize("appliance_type", APPLIANCE_TYPES)
 @pytest.mark.parametrize("mach_mode", [2, 3, 4, 5, 9])
 def test_on_during_cycle(appliance_type: str, mach_mode: int) -> None:
-    assert cycle_switch(appliance_type, machMode=mach_mode, active=False).is_on is True
+    switch = cycle_switch(appliance_type, {"machMode": mach_mode, "active": False})
+    assert switch.is_on is True
 
 
 @pytest.mark.parametrize("appliance_type", APPLIANCE_TYPES)
@@ -45,7 +54,8 @@ def test_on_during_cycle(appliance_type: str, mach_mode: int) -> None:
 def test_off_outside_cycle_despite_active_flag(
     appliance_type: str, mach_mode: int
 ) -> None:
-    assert cycle_switch(appliance_type, machMode=mach_mode, active=True).is_on is False
+    switch = cycle_switch(appliance_type, {"machMode": mach_mode, "active": True})
+    assert switch.is_on is False
 
 
 @pytest.mark.parametrize("appliance_type", APPLIANCE_TYPES)
@@ -53,7 +63,96 @@ def test_off_outside_cycle_despite_active_flag(
 def test_follows_active_flag_without_mach_mode(
     appliance_type: str, active: bool
 ) -> None:
-    assert cycle_switch(appliance_type, active=active).is_on is active
+    assert cycle_switch(appliance_type, {"active": active}).is_on is active
+
+
+def program_times_after_update(switch: HonControlSwitchEntity) -> dict[str, datetime]:
+    switch._handle_coordinator_update(update=False)  # pylint: disable=protected-access
+    return switch.extra_state_attributes
+
+
+@pytest.mark.parametrize("key", ["active", "pause"])
+@patch("custom_components.hon.switch.dt_util.utcnow", return_value=NOW)
+def test_program_times_stay_stable_until_timing_changes(clock: Mock, key: str) -> None:
+    data = {"machMode": 5, "remainingTimeMM": "60", "delayTime": 30}
+    switch = cycle_switch("WM", data, key)
+    first = {
+        "start_time": NOW + timedelta(minutes=30),
+        "end_time": NOW + timedelta(minutes=90),
+    }
+    assert switch.extra_state_attributes == first
+
+    clock.return_value += timedelta(minutes=1)
+    assert switch.extra_state_attributes == first
+    data.update(prCode=9, prPhase=2, active=True, pause=True)
+    assert program_times_after_update(switch) == first
+    clock.assert_called_once_with()
+
+    data["delayTime"] = 29
+    assert program_times_after_update(switch) == first
+
+    clock.return_value += timedelta(minutes=5)
+    data["remainingTimeMM"] = "70"
+    assert program_times_after_update(switch) == {
+        "start_time": NOW + timedelta(minutes=35),
+        "end_time": NOW + timedelta(minutes=105),
+    }
+
+
+@patch("custom_components.hon.switch.dt_util.utcnow", return_value=NOW)
+def test_program_times_follow_start_pause_resume_and_end(clock: Mock) -> None:
+    data = {"machMode": 1, "remainingTimeMM": 60, "delayTime": 30}
+    switch = cycle_switch("WM", data)
+    assert switch.extra_state_attributes == {}
+
+    data["machMode"] = 5
+    assert program_times_after_update(switch)["start_time"] == NOW + timedelta(
+        minutes=30
+    )
+
+    clock.return_value += timedelta(minutes=30)
+    data["machMode"] = 2
+    assert program_times_after_update(switch) == {
+        "end_time": NOW + timedelta(minutes=90)
+    }
+
+    data.update(machMode="3", pause=False)
+    assert program_times_after_update(switch) == {}
+
+    clock.return_value += timedelta(minutes=10)
+    data.update(machMode=2, pause=True)
+    assert program_times_after_update(switch) == {
+        "end_time": NOW + timedelta(minutes=100)
+    }
+
+    data.update(machMode=7, active=True)
+    assert program_times_after_update(switch) == {}
+
+
+@patch("custom_components.hon.switch.dt_util.utcnow", return_value=NOW)
+def test_program_times_reanchor_when_availability_returns(clock: Mock) -> None:
+    data = {"remainingTimeMM": 60}
+    switch = cycle_switch("DW", data)
+    assert switch.extra_state_attributes == {"end_time": NOW + timedelta(minutes=60)}
+
+    data["remoteCtrValid"] = 0
+    assert program_times_after_update(switch) == {}
+
+    clock.return_value += timedelta(minutes=5)
+    data["remoteCtrValid"] = 1
+    assert program_times_after_update(switch) == {
+        "end_time": NOW + timedelta(minutes=65)
+    }
+
+
+@pytest.mark.parametrize(
+    ("remaining", "delay"), [(0, 30), (True, 30), (60, -1), (60, "nan"), ("inf", 30)]
+)
+def test_program_times_are_unknown_for_invalid_durations(
+    remaining: Any, delay: Any
+) -> None:
+    switch = cycle_switch("WM", {"remainingTimeMM": remaining, "delayTime": delay})
+    assert switch.extra_state_attributes == {}
 
 
 def config_switch(

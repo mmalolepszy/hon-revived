@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Filterbytte"
+            },
+            "remote_control_enabled": {
+                "name": "Fjernkontroll på"
             }
         },
         "button": {
@@ -2786,9 +2789,6 @@
             },
             "delay_time": {
                 "name": "Forsinket start"
-            },
-            "delay_end": {
-                "name": "Programmet avsluttes om"
             },
             "water_hard": {
                 "name": "Vannhardhet"

@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Zamena filtera"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje uključeno"
             }
         },
         "button": {
@@ -2805,9 +2808,6 @@
             },
             "delay_time": {
                 "name": "Odloženi start"
-            },
-            "delay_end": {
-                "name": "Program će se završiti za"
             },
             "water_hard": {
                 "name": "Tvrdoća vode"

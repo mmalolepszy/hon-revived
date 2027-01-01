@@ -1266,11 +1266,17 @@
             "delay_time": {
                 "name": "Opóźniony Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Maksymalny wsad prania z suszeniem"
+            },
             "suggested_load": {
                 "name": "Ładowność"
             },
             "energy_label": {
                 "name": "Efektywność energetyczna"
+            },
+            "remaining_rinses": {
+                "name": "Pozostałe płukania"
             },
             "det_dust": {
                 "name": "Sugerowana dawka proszku"
@@ -2810,6 +2816,9 @@
             },
             "filter_replacement": {
                 "name": "Wymiana filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Zdalne sterowanie włączone"
             }
         },
         "button": {
@@ -2835,9 +2844,6 @@
             },
             "delay_time": {
                 "name": "Opóźniony Start"
-            },
-            "delay_end": {
-                "name": "Program zakończy się za"
             },
             "water_hard": {
                 "name": "Twardość wody"

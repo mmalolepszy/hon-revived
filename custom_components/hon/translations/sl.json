@@ -1237,7 +1237,7 @@
                 }
             },
             "delay_time": {
-                "name": "Urnik"
+                "name": "Zamik vklopa"
             },
             "suggested_load": {
                 "name": "Zmogljivost pranja"
@@ -2636,7 +2636,7 @@
                 "name": "Keep Fresh"
             },
             "delay_time": {
-                "name": "Urnik"
+                "name": "Zamik vklopa"
             },
             "rapid_mode": {
                 "name": "Hitri način"
@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Menjava filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje vklopljeno"
             }
         },
         "button": {
@@ -2804,10 +2807,7 @@
                 "name": "Temperatura"
             },
             "delay_time": {
-                "name": "Urnik"
-            },
-            "delay_end": {
-                "name": "Program se bo končal čez"
+                "name": "Zamik vklopa"
             },
             "water_hard": {
                 "name": "Trdota vode"

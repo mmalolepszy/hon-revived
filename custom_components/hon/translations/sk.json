@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Výmena filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Diaľkové ovládanie zapnuté"
             }
         },
         "button": {
@@ -2805,9 +2808,6 @@
             },
             "delay_time": {
                 "name": "Odložený štart"
-            },
-            "delay_end": {
-                "name": "Program sa skončí o"
             },
             "water_hard": {
                 "name": "Tvrdosť vody"

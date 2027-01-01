@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Suodattimen vaihto"
+            },
+            "remote_control_enabled": {
+                "name": "Etäohjaus päällä"
             }
         },
         "button": {
@@ -2786,9 +2789,6 @@
             },
             "delay_time": {
                 "name": "Viivästetty käynnistys"
-            },
-            "delay_end": {
-                "name": "Ohjelma päättyy"
             },
             "water_hard": {
                 "name": "Veden kovuus"

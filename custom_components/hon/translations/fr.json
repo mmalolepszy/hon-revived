@@ -2781,6 +2781,9 @@
             },
             "filter_replacement": {
                 "name": "Remplacement du filtre"
+            },
+            "remote_control_enabled": {
+                "name": "Commande à distance activée"
             }
         },
         "button": {
@@ -2803,9 +2806,6 @@
             },
             "delay_time": {
                 "name": "Démarrage Différé"
-            },
-            "delay_end": {
-                "name": "Le programme se terminera dans"
             },
             "water_hard": {
                 "name": "Dureté de l'eau"

@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Înlocuirea filtrului"
+            },
+            "remote_control_enabled": {
+                "name": "Control de la distanță pornit"
             }
         },
         "button": {
@@ -2805,9 +2808,6 @@
             },
             "delay_time": {
                 "name": "Pornire întârziată"
-            },
-            "delay_end": {
-                "name": "Programul se va finaliza în"
             },
             "water_hard": {
                 "name": "Duritate apă"
