@@ -105,6 +105,8 @@ class HonSensorEntity(HonEntity, SensorEntity):
         elif self.entity_description.option_list is not None:
             self._attr_options = list(self.entity_description.option_list.values())
             value = str(get_readable(self.entity_description, value))
+            if value not in self._attr_options:
+                return None
         return value
 
 

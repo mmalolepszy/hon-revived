@@ -202,3 +202,12 @@ def test_every_error_sensor_decodes_the_errors(profile: str) -> None:
             assert isinstance(sensor_description, HonSensorEntityDescription)
             assert sensor_description.value_fn is error_value
             assert sensor_description.attributes_fn is error_attributes
+
+
+@pytest.mark.parametrize(
+    ("level", "expected"), [(0, "no_dry"), ("11", "no_dry"), (6, None), ("6", None)]
+)
+def test_reported_dry_level(level: int | str, expected: str | None) -> None:
+    dry_level = next(item for item in SENSORS["WD"] if item.key == "dryLevel")
+    sensor = entity(HonSensorEntity, device(dryLevel=level), dry_level)
+    assert sensor.native_value == expected
