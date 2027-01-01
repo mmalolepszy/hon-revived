@@ -59,6 +59,27 @@ WM_SENSORS: tuple[
         translation_key="cycles_total",
     ),
     HonSensorEntityDescription(
+        key="temp0to30",
+        name="Wash Cycles at 0–30 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_0_30",
+    ),
+    HonSensorEntityDescription(
+        key="temp40",
+        name="Wash Cycles at 40 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_40",
+    ),
+    HonSensorEntityDescription(
+        key="temp60to90",
+        name="Wash Cycles at 60–90 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_60_90",
+    ),
+    HonSensorEntityDescription(
         key="currentElectricityUsed",
         name="Current Electricity Used",
         state_class=SensorStateClass.TOTAL_INCREASING,

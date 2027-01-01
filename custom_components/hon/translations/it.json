@@ -1269,6 +1269,15 @@
             "humidity": {
                 "name": "Umidità"
             },
+            "temperature_usage_0_30": {
+                "name": "Cicli di lavaggio a 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Cicli di lavaggio a 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Cicli di lavaggio a 60–90 °C"
+            },
             "cycles_total": {
                 "name": "Cicli Totale"
             },

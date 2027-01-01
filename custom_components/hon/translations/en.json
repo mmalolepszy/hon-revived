@@ -1325,6 +1325,15 @@
             "humidity": {
                 "name": "Humidity"
             },
+            "temperature_usage_0_30": {
+                "name": "Wash cycles at 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Wash cycles at 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Wash cycles at 60–90 °C"
+            },
             "cycles_total": {
                 "name": "Cycles Total"
             },
