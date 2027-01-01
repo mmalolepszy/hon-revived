@@ -2739,6 +2739,9 @@
             "remote_control": {
                 "name": "远程控制"
             },
+            "remote_control_enabled": {
+                "name": "Controllo remoto abilitato"
+            },
             "rinse_aid": {
                 "name": "Livello Brillantante"
             },
