@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Campana extractora"
+            },
+            "night_wash": {
+                "name": "Ciclo nocturno"
             }
         },
         "binary_sensor": {

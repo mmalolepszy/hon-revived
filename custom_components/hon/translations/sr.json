@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Aspirator"
+            },
+            "night_wash": {
+                "name": "Noćni ciklus"
             }
         },
         "binary_sensor": {

@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Afzuigkap"
+            },
+            "night_wash": {
+                "name": "Nachtprogramma"
             }
         },
         "binary_sensor": {

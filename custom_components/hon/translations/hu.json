@@ -2690,6 +2690,9 @@
             },
             "hood": {
                 "name": "Hood"
+            },
+            "night_wash": {
+                "name": "Éjszakai mosás"
             }
         },
         "binary_sensor": {

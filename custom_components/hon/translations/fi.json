@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Liesituuletin"
+            },
+            "night_wash": {
+                "name": "Yöpesu"
             }
         },
         "binary_sensor": {

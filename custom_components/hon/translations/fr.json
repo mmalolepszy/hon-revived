@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Hotte"
+            },
+            "night_wash": {
+                "name": "Cycle de nuit"
             }
         },
         "binary_sensor": {

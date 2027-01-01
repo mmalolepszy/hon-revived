@@ -2736,6 +2736,9 @@
             },
             "hood": {
                 "name": "Okap"
+            },
+            "night_wash": {
+                "name": "Cykl nocny"
             }
         },
         "binary_sensor": {

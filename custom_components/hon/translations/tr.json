@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Davlumbaz"
+            },
+            "night_wash": {
+                "name": "Gece Programı"
             }
         },
         "binary_sensor": {

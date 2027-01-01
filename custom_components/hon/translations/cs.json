@@ -2704,6 +2704,9 @@
             },
             "hood": {
                 "name": "Odsavač par"
+            },
+            "night_wash": {
+                "name": "Noční cyklus"
             }
         },
         "binary_sensor": {

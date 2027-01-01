@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Spisfläkt"
+            },
+            "night_wash": {
+                "name": "Nattvätt"
             }
         },
         "binary_sensor": {

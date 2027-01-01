@@ -2611,6 +2611,9 @@
             },
             "hood": {
                 "name": "شفّاط"
+            },
+            "night_wash": {
+                "name": "غسيل ليلي"
             }
         },
         "binary_sensor": {

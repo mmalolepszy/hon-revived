@@ -2713,6 +2713,9 @@
             },
             "hood": {
                 "name": "Витяжка"
+            },
+            "night_wash": {
+                "name": "Нічне прання"
             }
         },
         "binary_sensor": {

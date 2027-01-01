@@ -2724,6 +2724,9 @@
             },
             "hood": {
                 "name": "Exaustor"
+            },
+            "night_wash": {
+                "name": "Ciclo durante a noite"
             }
         },
         "binary_sensor": {

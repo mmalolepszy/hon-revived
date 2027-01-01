@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Abzugshaube"
+            },
+            "night_wash": {
+                "name": "Zyklus über Nacht"
             }
         },
         "binary_sensor": {

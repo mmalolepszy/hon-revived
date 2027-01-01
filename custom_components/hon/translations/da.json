@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Emhætte"
+            },
+            "night_wash": {
+                "name": "Natvask"
             }
         },
         "binary_sensor": {

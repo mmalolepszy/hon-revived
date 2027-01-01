@@ -305,6 +305,7 @@ NAMES = {
         "self_clean": "PROGRAMS.AC.IOT_SELF_CLEAN",
         "self_clean_56": "PROGRAMS.AC.IOT_SELF_CLEAN_56",
         "silent_mode": "AC.PROGRAM_DETAIL.SILENT_MODE",
+        "night_wash": "PROGRAMS.WM_WD.NIGHT_WASH",
         "night_mode": "AC.PROGRAM_CARD.NIGHT",
         "extra_rinse_1": "WASHING_CMD&CTRL.PROGRAM_CYCLE_DETAIL_OTHER_OPTIONS.EXTRARINSE1",
         "extra_rinse_2": "WASHING_CMD&CTRL.PROGRAM_CYCLE_DETAIL_OTHER_OPTIONS.EXTRARINSE2",

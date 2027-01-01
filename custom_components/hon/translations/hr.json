@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Napa"
+            },
+            "night_wash": {
+                "name": "Ciklus preko noći"
             }
         },
         "binary_sensor": {

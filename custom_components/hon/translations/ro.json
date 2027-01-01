@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Hotă"
+            },
+            "night_wash": {
+                "name": "Ciclu peste noapte"
             }
         },
         "binary_sensor": {
