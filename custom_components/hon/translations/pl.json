@@ -1296,6 +1296,15 @@
             "humidity": {
                 "name": "Wilgotność"
             },
+            "temperature_usage_0_30": {
+                "name": "Liczba prań w 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Liczba prań w 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Liczba prań w 60–90 °C"
+            },
             "cycles_total": {
                 "name": "Cykle Suma"
             },
