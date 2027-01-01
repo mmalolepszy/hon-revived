@@ -1275,6 +1275,9 @@
             "energy_label": {
                 "name": "Efektywność energetyczna"
             },
+            "remaining_rinses": {
+                "name": "Pozostałe płukania"
+            },
             "det_dust": {
                 "name": "Sugerowana dawka proszku"
             },
