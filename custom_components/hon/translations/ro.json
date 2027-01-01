@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Hotă"
+            },
+            "night_wash": {
+                "name": "Ciclu peste noapte"
             }
         },
         "binary_sensor": {
@@ -2783,6 +2786,15 @@
             },
             "filter_replacement": {
                 "name": "Înlocuirea filtrului"
+            },
+            "remote_control_enabled": {
+                "name": "Control de la distanță pornit"
+            },
+            "night_wash": {
+                "name": "Ciclu peste noapte"
+            },
+            "silent_mode": {
+                "name": "Modul silențios"
             }
         },
         "button": {

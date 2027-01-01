@@ -20,6 +20,7 @@ from custom_components.hon.climate import (
     HonFridgeClimateEntity,
 )
 from custom_components.hon.const import DOMAIN
+from custom_components.hon.select import SELECTS, HonSelectEntity
 
 ENTITIES = [
     pytest.param(
@@ -246,3 +247,43 @@ async def test_mode_after_preset(
         "tempSel": "22",
     }
     assert sent[1] == ("settings", parameters)
+
+
+def add_preferences(device: HonAppliance) -> None:
+    """Every program in hon-test-data turns the sounds and the display on."""
+    programs = device.commands["startProgram"].categories.values()
+    for target in (device.commands["settings"], *programs):
+        for name, default in (("echoStatus", "0"), ("screenDisplayStatus", "1")):
+            data = {
+                "mandatory": 1,
+                "minimumValue": "0",
+                "maximumValue": "1",
+                "incrementValue": "1",
+                "defaultValue": default,
+            }
+            target.parameters[name] = HonParameterRange(name, data, "parameters")
+
+
+@pytest.mark.parametrize("program_select", [True, False])
+async def test_program_keeps_user_preferences(
+    climate: HonACClimateEntity,
+    sent: list[tuple[str, dict[str, Any]]],
+    program_select: bool,
+) -> None:
+    device = climate._device  # pylint: disable=protected-access
+    add_preferences(device)
+    device.settings["settings.echoStatus"].value = 1
+    device.settings["settings.screenDisplayStatus"].value = 0
+    if program_select:
+        description = next(i for i in SELECTS["AC"] if i.key == "startProgram.program")
+        entry: Any = SimpleNamespace(unique_id="test")
+        select = HonSelectEntity(climate.hass, entry, device, description)
+        await select.async_select_option("iot_fan")
+    else:
+        await climate.async_set_preset_mode("iot_fan")
+    name, parameters = sent[0]
+    assert (name, parameters["machMode"]) == ("startProgram", "6")
+    assert parameters["echoStatus"] == "1"
+    assert parameters["screenDisplayStatus"] == "0"
+    assert device.settings["settings.echoStatus"].value == 1
+    assert device.settings["settings.screenDisplayStatus"].value == 0

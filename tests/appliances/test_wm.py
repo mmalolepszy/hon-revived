@@ -146,3 +146,12 @@ async def test_most_used_program_from_startup_statistics(
     api.load_statistics.assert_awaited_once_with(appliance)
     api.load_maintenance.assert_awaited_once_with(appliance)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize("rows", [[], [{"programName": "undefined", "count": 2}], 0])
+def test_unusable_program_statistics_skip_sensor(rows: object) -> None:
+    description = next(
+        d for d in SENSORS["WM"] if d.key == "statistics.mostUsedPrograms"
+    )
+    assert description.exists_fn is not None
+    assert not description.exists_fn({"statistics.mostUsedPrograms": rows})

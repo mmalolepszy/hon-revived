@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Hotte"
+            },
+            "night_wash": {
+                "name": "Cycle de nuit"
             }
         },
         "binary_sensor": {
@@ -2781,6 +2784,15 @@
             },
             "filter_replacement": {
                 "name": "Remplacement du filtre"
+            },
+            "remote_control_enabled": {
+                "name": "Commande à distance activée"
+            },
+            "night_wash": {
+                "name": "Cycle de nuit"
+            },
+            "silent_mode": {
+                "name": "Mode silencieux"
             }
         },
         "button": {

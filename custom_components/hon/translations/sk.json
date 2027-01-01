@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Digestor"
+            },
+            "night_wash": {
+                "name": "Nočný cyklus"
             }
         },
         "binary_sensor": {
@@ -2783,6 +2786,15 @@
             },
             "filter_replacement": {
                 "name": "Výmena filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Diaľkové ovládanie zapnuté"
+            },
+            "night_wash": {
+                "name": "Nočný cyklus"
+            },
+            "silent_mode": {
+                "name": "Tichý režim"
             }
         },
         "button": {

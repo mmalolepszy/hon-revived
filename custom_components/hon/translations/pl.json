@@ -1266,11 +1266,17 @@
             "delay_time": {
                 "name": "Opóźniony Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Maksymalny wsad prania z suszeniem"
+            },
             "suggested_load": {
                 "name": "Ładowność"
             },
             "energy_label": {
                 "name": "Efektywność energetyczna"
+            },
+            "remaining_rinses": {
+                "name": "Pozostałe płukania"
             },
             "det_dust": {
                 "name": "Sugerowana dawka proszku"
@@ -1289,6 +1295,15 @@
             },
             "humidity": {
                 "name": "Wilgotność"
+            },
+            "temperature_usage_0_30": {
+                "name": "Liczba prań w 0–30 °C"
+            },
+            "temperature_usage_40": {
+                "name": "Liczba prań w 40 °C"
+            },
+            "temperature_usage_60_90": {
+                "name": "Liczba prań w 60–90 °C"
             },
             "cycles_total": {
                 "name": "Cykle Suma"
@@ -2730,6 +2745,9 @@
             },
             "hood": {
                 "name": "Okap"
+            },
+            "night_wash": {
+                "name": "Cykl nocny"
             }
         },
         "binary_sensor": {
@@ -2759,6 +2777,9 @@
             },
             "still_hot": {
                 "name": "Nadal gorące"
+            },
+            "silent_mode": {
+                "name": "Tryb cichy"
             },
             "pan_status": {
                 "name": "Patelnia"
@@ -2810,6 +2831,12 @@
             },
             "filter_replacement": {
                 "name": "Wymiana filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Zdalne sterowanie włączone"
+            },
+            "night_wash": {
+                "name": "Cykl nocny"
             }
         },
         "button": {

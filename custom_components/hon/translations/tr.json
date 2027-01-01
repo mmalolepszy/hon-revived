@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Davlumbaz"
+            },
+            "night_wash": {
+                "name": "Gece Programı"
             }
         },
         "binary_sensor": {
@@ -2783,6 +2786,15 @@
             },
             "filter_replacement": {
                 "name": "Filtre değişimi"
+            },
+            "remote_control_enabled": {
+                "name": "Uzaktan kumanda açık"
+            },
+            "night_wash": {
+                "name": "Gece Programı"
+            },
+            "silent_mode": {
+                "name": "Sessiz mod"
             }
         },
         "button": {

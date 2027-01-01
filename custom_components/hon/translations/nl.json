@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Afzuigkap"
+            },
+            "night_wash": {
+                "name": "Nachtprogramma"
             }
         },
         "binary_sensor": {
@@ -2783,6 +2786,15 @@
             },
             "filter_replacement": {
                 "name": "Filter vervangen"
+            },
+            "remote_control_enabled": {
+                "name": "Afstandsbediening aan"
+            },
+            "night_wash": {
+                "name": "Nachtprogramma"
+            },
+            "silent_mode": {
+                "name": "Stille modus"
             }
         },
         "button": {

@@ -252,9 +252,15 @@ class HonNumberEntity(HonEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
-        if value := self._device.get(self.entity_description.key.split(".")[-1]):
-            return float(value)
-        return None
+        value = self._device.get(self.entity_description.key.split(".")[-1])
+        if value in (None, ""):
+            return None
+        value = float(value)
+        setting = self._device.settings[self.entity_description.key]
+        if value == 0 and isinstance(setting, HonParameterRange):
+            # 0 outside the range means no value, e.g. an oven without its probe
+            return value if setting.min <= value <= setting.max else None
+        return value
 
     async def async_set_native_value(self, value: float) -> None:
         setting = self._device.settings[self.entity_description.key]
