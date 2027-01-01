@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from homeassistant.components.sensor import SensorStateClass
 from pyhon.attributes import HonAttribute
 from pyhon.parameter.fixed import HonParameterFixed
 from pyhon.troubleshooting import decode_errors
@@ -130,6 +131,25 @@ def test_config_sensor_reports_the_setting_without_value_fn() -> None:
 def test_config_sensor_value_fn_gets_the_setting() -> None:
     sensor = config_sensor(lambda setting: int(setting.value) * 25)
     assert sensor.native_value == 75
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"), [("12", 12), ("1.5", 1.5), ("", 0), ("TBD", None)]
+)
+def test_config_sensor_with_state_class_reports_a_number(
+    reported: str, expected: float | None
+) -> None:
+    key = "startProgram.liquidDetergentDose"
+    appliance = device()
+    appliance.settings[key] = SimpleNamespace(value=reported)
+    sensor_description = description(
+        HonConfigSensorEntityDescription,
+        key,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=None,
+    )
+    sensor = entity(HonConfigSensorEntity, appliance, sensor_description)
+    assert sensor.native_value == expected
 
 
 # Troubleshooting entries as the hOn cloud lists them for a Haier washer
