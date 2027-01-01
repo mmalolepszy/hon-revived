@@ -1290,6 +1290,9 @@
             "programs": {
                 "name": "Aktualny program"
             },
+            "most_used_program": {
+                "name": "Najczęściej używany program"
+            },
             "room_temperature": {
                 "name": "Temperatura pokojowa"
             },
