@@ -339,6 +339,7 @@ NAMES = {
         "still_hot": "IH.COILS_STATUS.STILL_HOT",
         "pan_status": "IH.COILS_STATUS.PAN",
         "remote_control": "OV.SUPPORT.REMOTE_CONTROL",
+        "remote_control_enabled": "DS.ACCESSIBILITY.BADGE_STATUS_REMOTE_CONTROL_ON",
         "rinse_aid": "DW_CMD&CTRL.MAINTENANCE.CONSUMABLE_LEVELS_ICON_RINSE_AID",
         "salt_level": "DW_CMD&CTRL.MAINTENANCE.CONSUMABLE_LEVELS_ICON_SALT",
         "door_open": "GLOBALS.APPLIANCE_STATUS.DOOR_OPEN",

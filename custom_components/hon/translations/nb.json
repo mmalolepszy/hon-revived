@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Filterbytte"
+            },
+            "remote_control_enabled": {
+                "name": "Fjernkontroll på"
             }
         },
         "button": {

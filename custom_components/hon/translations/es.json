@@ -2781,6 +2781,9 @@
             },
             "filter_replacement": {
                 "name": "Sustitución del filtro"
+            },
+            "remote_control_enabled": {
+                "name": "Control remoto encendido"
             }
         },
         "button": {

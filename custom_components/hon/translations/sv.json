@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Filterbyte"
+            },
+            "remote_control_enabled": {
+                "name": "Fjärrkontroll på"
             }
         },
         "button": {

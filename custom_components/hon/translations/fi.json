@@ -2764,6 +2764,9 @@
             },
             "filter_replacement": {
                 "name": "Suodattimen vaihto"
+            },
+            "remote_control_enabled": {
+                "name": "Etäohjaus päällä"
             }
         },
         "button": {

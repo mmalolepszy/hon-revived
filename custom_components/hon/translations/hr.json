@@ -2781,6 +2781,9 @@
             },
             "filter_replacement": {
                 "name": "Zamjena filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje uključeno"
             }
         },
         "button": {

@@ -1295,11 +1295,17 @@
             "delay_time": {
                 "name": "Delay Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Suggested wash and dry load limit"
+            },
             "suggested_load": {
                 "name": "Load capacity"
             },
             "energy_label": {
                 "name": "Energy efficiency"
+            },
+            "remaining_rinses": {
+                "name": "Remaining rinses"
             },
             "det_dust": {
                 "name": "Suggested powder detergent dose"
@@ -2815,6 +2821,12 @@
             },
             "still_hot": {
                 "name": "Still hot"
+            },
+            "night_wash_current": {
+                "name": "Night wash"
+            },
+            "silent_mode_current": {
+                "name": "Silent mode"
             },
             "pan_status": {
                 "name": "Pan"

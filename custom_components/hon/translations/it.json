@@ -1239,11 +1239,17 @@
             "delay_time": {
                 "name": "Utilizzo nelle ore notturne"
             },
+            "wash_dry_load_limit": {
+                "name": "Carico massimo consigliato per lavaggio e asciugatura"
+            },
             "suggested_load": {
                 "name": "Capacità di carico"
             },
             "energy_label": {
                 "name": "Efficienza energetica"
+            },
+            "remaining_rinses": {
+                "name": "Risciacqui residui"
             },
             "det_dust": {
                 "name": "Dose consigliata di detersivo in polvere"
@@ -2733,11 +2739,20 @@
             "still_hot": {
                 "name": "Ancora caldo"
             },
+            "night_wash_current": {
+                "name": "Lavaggio notturno"
+            },
+            "silent_mode_current": {
+                "name": "Modalità silenziosa"
+            },
             "pan_status": {
                 "name": "Pentola"
             },
             "remote_control": {
                 "name": "远程控制"
+            },
+            "remote_control_enabled": {
+                "name": "Controllo remoto abilitato"
             },
             "rinse_aid": {
                 "name": "Livello Brillantante"

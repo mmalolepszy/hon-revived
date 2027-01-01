@@ -35,6 +35,20 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
     "WM": (
         CONNECTION,
         HonBinarySensorEntityDescription(
+            key="nightWashStatus",
+            name="Night Wash",
+            on_value=1,
+            icon="mdi:weather-night",
+            translation_key="night_wash_current",
+        ),
+        HonBinarySensorEntityDescription(
+            key="silentMode",
+            name="Silent Mode",
+            on_value=1,
+            icon="mdi:volume-off",
+            translation_key="silent_mode_current",
+        ),
+        HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
             on_value=1,
@@ -135,6 +149,21 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
             name="Anti-Crease",
             icon="mdi:iron",
             translation_key="anti_crease",
+        ),
+        HonBinarySensorEntityDescription(
+            key="buzzerDisabled",
+            name="Buzzer Disabled",
+            on_value=1,
+            icon="mdi:volume-off",
+            translation_key="buzzer_disabled",
+        ),
+        HonBinarySensorEntityDescription(
+            key="lockStatus",
+            name="Child Lock",
+            device_class=BinarySensorDeviceClass.LOCK,
+            on_value=0,
+            icon="mdi:lock",
+            translation_key="child_lock",
         ),
     ),
     "OV": (

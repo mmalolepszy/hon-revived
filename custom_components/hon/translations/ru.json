@@ -2831,6 +2831,9 @@
             },
             "buzzer_disabled": {
                 "name": "Звуковой сигнал отключен"
+            },
+            "remote_control_enabled": {
+                "name": "Дистанционное управление включено"
             }
         },
         "button": {

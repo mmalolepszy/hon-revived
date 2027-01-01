@@ -2691,6 +2691,9 @@
             },
             "filter_replacement": {
                 "name": "Filter replacement"
+            },
+            "remote_control_enabled": {
+                "name": "تشغيل جهاز التحكم عن بُعد"
             }
         },
         "button": {

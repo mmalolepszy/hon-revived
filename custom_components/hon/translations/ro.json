@@ -2783,6 +2783,9 @@
             },
             "filter_replacement": {
                 "name": "Înlocuirea filtrului"
+            },
+            "remote_control_enabled": {
+                "name": "Control de la distanță pornit"
             }
         },
         "button": {

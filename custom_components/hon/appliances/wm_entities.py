@@ -197,6 +197,12 @@ WM_SENSORS: tuple[
         option_list=const.STAIN_TYPES,
     ),
     HonSensorEntityDescription(
+        key="remainingRinseIterations",
+        name="Remaining Rinses",
+        icon="mdi:water-sync",
+        translation_key="remaining_rinses",
+    ),
+    HonSensorEntityDescription(
         key="remainingMainWashTime",
         name="Remaining Main Wash Time",
         icon="mdi:timer-sand",

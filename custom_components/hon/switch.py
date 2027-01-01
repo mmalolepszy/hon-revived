@@ -10,12 +10,13 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pyhon.appliance import HonAppliance
 from pyhon.parameter.base import HonParameter
 from pyhon.parameter.range import HonParameterRange
 
 from . import wine_cellar
-from .const import DOMAIN
+from .const import DOMAIN, MACH_MODE
 from .entity import HonEntity
 from .select import SELECTS
 from .util import unique_entities
@@ -33,8 +34,8 @@ def _adjustable(setting: HonParameter) -> bool:
 async def async_program_label(hass: HomeAssistant, device: HonAppliance) -> str:
     """Selected program as the program select shows it, in the HA language.
 
-    The hOn app history lists a started program by this name. Empty if the
-    program has no translation.
+    The hOn app history lists a started program by this name. Favourites keep
+    the name the user gave them. Empty if a program has no translation.
     """
     key = "startProgram.program"
     setting = device.settings.get(key)
@@ -43,6 +44,10 @@ async def async_program_label(hass: HomeAssistant, device: HonAppliance) -> str:
     )
     if setting is None or description is None:
         return ""
+    if (command := device.commands.get("startProgram")) and (
+        "favourite" in command.parameters
+    ):
+        return str(setting.value)
     translations = await async_get_translations(
         hass, hass.config.language, "entity", [DOMAIN]
     )
@@ -544,14 +549,18 @@ class HonSwitchEntity(HonEntity, SwitchEntity):
 
 class HonControlSwitchEntity(HonEntity, SwitchEntity):
     entity_description: HonControlSwitchEntityDescription
+    _program_time_observation: tuple[str, str, int | None, bool] | None = None
 
     def _mach_mode(self) -> int | None:
         """Return the appliance's machMode when this switch follows it."""
         if self.entity_description.on_mach_modes is None:
             return None
+        return self._reported_mach_mode()
+
+    def _reported_mach_mode(self) -> int | None:
         try:
             return int(self._device.get("machMode"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
 
     @property
@@ -593,17 +602,44 @@ class HonControlSwitchEntity(HonEntity, SwitchEntity):
             and self._device.connection
         )
 
+    @callback
+    def _handle_coordinator_update(self, update: bool = True) -> None:
+        observation = (
+            str(self._device.get("remainingTimeMM")),
+            str(self._device.get("delayTime", 0)),
+            self._reported_mach_mode(),
+            self.available,
+        )
+        if observation != self._program_time_observation:
+            self._program_time_observation = observation
+            self._program_times = self._estimate_program_times(*observation)
+        super()._handle_coordinator_update(update)
+
+    @staticmethod
+    def _estimate_program_times(
+        remaining_time: str, delay_time: str, mach_mode: int | None, available: bool
+    ) -> dict[str, datetime]:
+        mode = MACH_MODE.get(mach_mode) if mach_mode is not None else None
+        if not available or mode not in (None, "running", "scheduled"):
+            return {}
+        try:
+            remaining = float(remaining_time)
+            # Some devices still report a delay once execution has started.
+            delay = 0 if mode == "running" else float(delay_time)
+            if remaining <= 0 or delay < 0:
+                return {}
+            start = dt_util.utcnow() + timedelta(minutes=delay)
+            end = start + timedelta(minutes=remaining)
+        except (ValueError, OverflowError):
+            return {}
+        if delay > 0:
+            return {"start_time": start, "end_time": end}
+        return {"end_time": end}
+
     @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the optional state attributes."""
-        result = {}
-        if remaining_time := self._device.get("remainingTimeMM", 0):
-            delay_time = self._device.get("delayTime", 0)
-            result["start_time"] = datetime.now() + timedelta(minutes=delay_time)
-            result["end_time"] = datetime.now() + timedelta(
-                minutes=delay_time + remaining_time
-            )
-        return result
+    def extra_state_attributes(self) -> dict[str, datetime]:
+        """Return the estimates from the latest program time observation."""
+        return self._program_times.copy()
 
 
 class HonConfigSwitchEntity(HonEntity, SwitchEntity):
