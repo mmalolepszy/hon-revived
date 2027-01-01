@@ -2934,6 +2934,12 @@
             },
             "open_door": {
                 "name": "Open door now"
+            },
+            "reset_drawer_cleaning": {
+                "name": "Reset drawer cleaning counter"
+            },
+            "reset_filter_cleaning": {
+                "name": "Reset filter cleaning counter"
             }
         },
         "number": {

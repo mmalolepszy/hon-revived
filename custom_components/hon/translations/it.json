@@ -2821,6 +2821,12 @@
             },
             "stop_program": {
                 "name": "Programma Stop"
+            },
+            "reset_drawer_cleaning": {
+                "name": "Azzera contatore pulizia cassetto"
+            },
+            "reset_filter_cleaning": {
+                "name": "Azzera contatore pulizia filtro"
             }
         },
         "number": {

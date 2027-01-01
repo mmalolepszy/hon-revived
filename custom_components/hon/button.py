@@ -7,7 +7,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from pyhon.appliance import HonAppliance
+from pyhon.exceptions import ApiError
 from pyhon.parameter.fixed import HonParameterFixed
 
 from .const import DOMAIN
@@ -67,6 +69,24 @@ SETTING_BUTTONS: dict[str, tuple[ButtonEntityDescription, ...]] = {
     ),
 }
 
+# Reset of the maintenance counters the appliance lets the user reset by hand
+RESET_BUTTONS: dict[str, ButtonEntityDescription] = {
+    "drawerCleaning": ButtonEntityDescription(
+        key="maintenance.drawerCleaning.reset",
+        name="Reset drawer cleaning counter",
+        icon="mdi:tray",
+        entity_category=EntityCategory.CONFIG,
+        translation_key="reset_drawer_cleaning",
+    ),
+    "filterCleaning": ButtonEntityDescription(
+        key="maintenance.filterCleaning.reset",
+        name="Reset filter cleaning counter",
+        icon="mdi:air-filter",
+        entity_category=EntityCategory.CONFIG,
+        translation_key="reset_filter_cleaning",
+    ),
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -83,6 +103,10 @@ async def async_setup_entry(
             if not isinstance(setting, HonParameterFixed):
                 continue
             entities.append(HonSettingButtonEntity(hass, entry, device, description))
+        # Empty with pyhon-revived releases that can't reset the counters
+        for counter in getattr(device, "resettable_counters", []):
+            if reset := RESET_BUTTONS.get(counter):
+                entities.append(HonResetCounterButtonEntity(hass, entry, device, reset))
         entities.append(HonDeviceInfo(hass, entry, device))
         entities.append(HonDataArchive(hass, entry, device))
     async_add_entities(entities)
@@ -109,6 +133,25 @@ class HonSettingButtonEntity(HonButtonEntity):
         await self._device.commands["settings"].send_specific(
             [self.entity_description.key]
         )
+
+
+class HonResetCounterButtonEntity(HonEntity, ButtonEntity):
+    """Reset a maintenance counter in the hOn cloud, appliance on or off."""
+
+    entity_description: ButtonEntityDescription
+
+    async def async_press(self) -> None:
+        counter = self.entity_description.key.split(".")[1]
+        try:
+            # Only created when the library has it, see async_setup_entry
+            await self._device.reset_maintenance_counter(  # type: ignore[attr-defined,unused-ignore]
+                counter
+            )
+        except ApiError as error:
+            raise HomeAssistantError(
+                f"hOn did not reset the counter: {error}"
+            ) from error
+        self.coordinator.async_set_updated_data({})
 
 
 class HonDeviceInfo(HonEntity, ButtonEntity):

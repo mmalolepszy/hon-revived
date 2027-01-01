@@ -16,6 +16,7 @@ if TYPE_CHECKING:
         HonDataArchive,
         HonDeviceInfo,
         HonSettingButtonEntity,
+        HonResetCounterButtonEntity,
     )
     from .climate import (
         HonACClimateEntityDescription,
@@ -42,6 +43,7 @@ if TYPE_CHECKING:
 HonButtonType = Union[
     "HonButtonEntity",
     "HonSettingButtonEntity",
+    "HonResetCounterButtonEntity",
     "HonDataArchive",
     "HonDeviceInfo",
 ]
