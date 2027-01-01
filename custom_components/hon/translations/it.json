@@ -2739,10 +2739,10 @@
             "still_hot": {
                 "name": "Ancora caldo"
             },
-            "night_wash_current": {
+            "night_wash": {
                 "name": "Lavaggio notturno"
             },
-            "silent_mode_current": {
+            "silent_mode": {
                 "name": "Modalità silenziosa"
             },
             "pan_status": {

@@ -2767,6 +2767,12 @@
             },
             "remote_control_enabled": {
                 "name": "Fjärrkontroll på"
+            },
+            "night_wash": {
+                "name": "Nattvätt"
+            },
+            "silent_mode": {
+                "name": "Tyst läge"
             }
         },
         "button": {

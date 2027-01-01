@@ -2787,6 +2787,12 @@
             },
             "remote_control_enabled": {
                 "name": "Dálkové ovládání zapnuto"
+            },
+            "night_wash": {
+                "name": "Noční cyklus"
+            },
+            "silent_mode": {
+                "name": "Tichý režim"
             }
         },
         "button": {

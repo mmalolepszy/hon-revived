@@ -2823,6 +2823,12 @@
             },
             "remote_control_enabled": {
                 "name": "Дистанційне керування увімкнено"
+            },
+            "night_wash": {
+                "name": "Нічне прання"
+            },
+            "silent_mode": {
+                "name": "Режим Тихий"
             }
         },
         "button": {

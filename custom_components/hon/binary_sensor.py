@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from homeassistant.components.binary_sensor import (
@@ -10,7 +11,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
+from pyhon.appliance import HonAppliance
 
+from .appliances import wm
 from .const import DOMAIN
 from .entity import HonEntity
 from .util import unique_entities
@@ -21,6 +24,7 @@ _LOGGER = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class HonBinarySensorEntityDescription(BinarySensorEntityDescription):
     on_value: str | float = ""
+    exists_fn: Callable[[HonAppliance], bool] | None = None
 
 
 CONNECTION = HonBinarySensorEntityDescription(
@@ -39,14 +43,16 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
             name="Night Wash",
             on_value=1,
             icon="mdi:weather-night",
-            translation_key="night_wash_current",
+            translation_key="night_wash",
+            exists_fn=wm.has_program_option("nightWashStatus"),
         ),
         HonBinarySensorEntityDescription(
             key="silentMode",
             name="Silent Mode",
             on_value=1,
             icon="mdi:volume-off",
-            translation_key="silent_mode_current",
+            translation_key="silent_mode",
+            exists_fn=wm.has_program_option("silentMode"),
         ),
         HonBinarySensorEntityDescription(
             key="remoteCtrValid",
@@ -456,6 +462,8 @@ async def async_setup_entry(
     for device in hass.data[DOMAIN][entry.unique_id]["hon"].appliances:
         for description in BINARY_SENSORS.get(device.appliance_type, []):
             if device.get(description.key) is None:
+                continue
+            if description.exists_fn and not description.exists_fn(device):
                 continue
             entity = HonBinarySensorEntity(hass, entry, device, description)
             entities.append(entity)

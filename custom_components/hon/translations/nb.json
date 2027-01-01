@@ -2767,6 +2767,9 @@
             },
             "remote_control_enabled": {
                 "name": "Fjernkontroll på"
+            },
+            "silent_mode": {
+                "name": "Stillemodus"
             }
         },
         "button": {

@@ -2786,6 +2786,9 @@
             },
             "remote_control_enabled": {
                 "name": "Daljinsko upravljanje vklopljeno"
+            },
+            "silent_mode": {
+                "name": "Tihi način"
             }
         },
         "button": {

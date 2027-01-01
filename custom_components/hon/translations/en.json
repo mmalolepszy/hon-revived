@@ -2822,10 +2822,10 @@
             "still_hot": {
                 "name": "Still hot"
             },
-            "night_wash_current": {
+            "night_wash": {
                 "name": "Night wash"
             },
-            "silent_mode_current": {
+            "silent_mode": {
                 "name": "Silent mode"
             },
             "pan_status": {

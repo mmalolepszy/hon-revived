@@ -2834,6 +2834,12 @@
             },
             "remote_control_enabled": {
                 "name": "Дистанционное управление включено"
+            },
+            "night_wash": {
+                "name": "Ночной цикл"
+            },
+            "silent_mode": {
+                "name": "Тихий режим"
             }
         },
         "button": {

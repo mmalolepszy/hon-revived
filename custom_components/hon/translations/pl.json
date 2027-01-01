@@ -2766,6 +2766,9 @@
             "still_hot": {
                 "name": "Nadal gorące"
             },
+            "silent_mode": {
+                "name": "Tryb cichy"
+            },
             "pan_status": {
                 "name": "Patelnia"
             },
@@ -2819,6 +2822,9 @@
             },
             "remote_control_enabled": {
                 "name": "Zdalne sterowanie włączone"
+            },
+            "night_wash": {
+                "name": "Cykl nocny"
             }
         },
         "button": {

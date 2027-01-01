@@ -2784,6 +2784,12 @@
             },
             "filter_replacement": {
                 "name": "Filteraustausch"
+            },
+            "night_wash": {
+                "name": "Zyklus über Nacht"
+            },
+            "silent_mode": {
+                "name": "Silent-Modus"
             }
         },
         "button": {

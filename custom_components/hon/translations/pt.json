@@ -2825,6 +2825,12 @@
             },
             "remote_control_enabled": {
                 "name": "Controlo remoto ligado"
+            },
+            "night_wash": {
+                "name": "Ciclo durante a noite"
+            },
+            "silent_mode": {
+                "name": "Modo Silencioso"
             }
         },
         "button": {

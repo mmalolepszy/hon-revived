@@ -2767,6 +2767,12 @@
             },
             "remote_control_enabled": {
                 "name": "Etäohjaus päällä"
+            },
+            "night_wash": {
+                "name": "Yöpesu"
+            },
+            "silent_mode": {
+                "name": "Äänetön tila"
             }
         },
         "button": {

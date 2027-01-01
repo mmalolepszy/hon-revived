@@ -2786,6 +2786,12 @@
             },
             "remote_control_enabled": {
                 "name": "Afstandsbediening aan"
+            },
+            "night_wash": {
+                "name": "Nachtprogramma"
+            },
+            "silent_mode": {
+                "name": "Stille modus"
             }
         },
         "button": {

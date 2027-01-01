@@ -2772,6 +2772,12 @@
             },
             "remote_control_enabled": {
                 "name": "远程控制开"
+            },
+            "night_wash": {
+                "name": "过夜循环"
+            },
+            "silent_mode": {
+                "name": "夜静模式"
             }
         },
         "button": {

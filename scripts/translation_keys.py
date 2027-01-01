@@ -337,6 +337,8 @@ NAMES = {
         "acqua_plus": "WASHING_CMD&CTRL.PROGRAM_CYCLE_DETAIL_OTHER_OPTIONS.ACQUAPLUS",
         "spin_speed": "WASHING_CMD&CTRL.PROGRAM_CYCLE_DETAIL_MAIN_OPTIONS.SPINSPEED",
         "still_hot": "IH.COILS_STATUS.STILL_HOT",
+        "night_wash": "PROGRAMS.WM_WD.NIGHT_WASH",
+        "silent_mode": "AC.PROGRAM_DETAIL.SILENT_MODE",
         "pan_status": "IH.COILS_STATUS.PAN",
         "remote_control": "OV.SUPPORT.REMOTE_CONTROL",
         "remote_control_enabled": "DS.ACCESSIBILITY.BADGE_STATUS_REMOTE_CONTROL_ON",

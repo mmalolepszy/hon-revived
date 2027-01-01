@@ -2773,6 +2773,12 @@
             },
             "remote_control_enabled": {
                 "name": "Távirányító bekapcsolva"
+            },
+            "night_wash": {
+                "name": "Éjszakai mosás"
+            },
+            "silent_mode": {
+                "name": "Csendes mód"
             }
         },
         "button": {
