@@ -252,7 +252,8 @@ class HonNumberEntity(HonEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
-        if value := self._device.get(self.entity_description.key.split(".")[-1]):
+        value = self._device.get(self.entity_description.key.split(".")[-1])
+        if value or type(value) in (int, float):
             return float(value)
         return None
 
