@@ -39,7 +39,6 @@ def create_entity(entity_class: Any, key: str, command: str, parameter: Any) -> 
         (5, 5.0),
         (None, None),
         ("", None),
-        (False, None),
     ],
 )
 def test_number_setting_native_value(reported: Any, expected: float | None) -> None:
@@ -50,6 +49,15 @@ def test_number_setting_native_value(reported: Any, expected: float | None) -> N
 
     assert entity.native_value == expected
     device.get.assert_called_once_with("test")
+
+
+def test_number_setting_zero_outside_the_range_is_unknown() -> None:
+    probe_range = {"minimumValue": "30", "maximumValue": "90", "incrementValue": "1"}
+    parameter = HonParameterRange("test", probe_range, "parameters")
+    entity = create_entity(HonNumberEntity, "settings.test", "settings", parameter)
+    entity._device.get.return_value = 0  # pylint: disable=protected-access
+
+    assert entity.native_value is None
 
 
 async def test_number_setting_updates_to_zero() -> None:
