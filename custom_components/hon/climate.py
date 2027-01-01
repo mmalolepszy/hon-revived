@@ -23,11 +23,10 @@ from homeassistant.core import callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 from pyhon.appliance import HonAppliance
-from pyhon.commands import HonCommand
-from pyhon.parameter.enum import HonParameterEnum
 from pyhon.parameter.range import HonParameterRange
 
 from . import wine_cellar
+from .appliances import ac
 from .const import HON_HVAC_MODE, HON_FAN, DOMAIN, HON_HVAC_PROGRAM
 from .entity import HonEntity
 
@@ -266,7 +265,7 @@ class HonACClimateEntity(HonEntity, ClimateEntity):
         """Turn off with the current settings instead of the stopProgram defaults."""
         command = self._device.commands["stopProgram"]
         values = self._device.commands["settings"].parameter_value
-        self._set_allowed(command, values, command)
+        ac.set_allowed(command, values, command)
         await command.send()
         self._device.settings["settings.onOffStatus"].value = "0"
         self.coordinator.async_set_updated_data({})
@@ -277,23 +276,8 @@ class HonACClimateEntity(HonEntity, ClimateEntity):
         values = settings.parameter_value
         self._device.settings["startProgram.program"].value = program
         self._device.sync_command("startProgram", "settings")
-        self._set_allowed(settings, values, self._device.commands["startProgram"])
+        ac.set_allowed(settings, values, self._device.commands["startProgram"])
         self._set_temperature_bound()
-
-    @staticmethod
-    def _set_allowed(
-        target: HonCommand, values: dict[str, str | float], limits: HonCommand
-    ) -> None:
-        for name, value in values.items():
-            limit = limits.parameters.get(name)
-            if isinstance(limit, HonParameterEnum):
-                allowed = str(value) in limit.values
-            elif isinstance(limit, HonParameterRange):
-                allowed = limit.min <= float(value) <= limit.max
-            else:
-                allowed = False
-            if allowed and name in target.parameters:
-                target.parameters[name].value = value
 
     @property
     def preset_mode(self) -> str | None:
@@ -304,6 +288,7 @@ class HonACClimateEntity(HonEntity, ClimateEntity):
         """Set the new preset mode."""
         if program := self._device.settings.get("startProgram.program"):
             program.value = preset_mode
+        ac.keep_user_preferences(self._device)
         self._device.sync_command("startProgram", "settings")
         self._set_temperature_bound()
         self._handle_coordinator_update(update=False)
