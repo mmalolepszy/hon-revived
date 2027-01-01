@@ -2739,6 +2739,12 @@
             "still_hot": {
                 "name": "Ancora caldo"
             },
+            "night_wash_current": {
+                "name": "Lavaggio notturno"
+            },
+            "silent_mode_current": {
+                "name": "Modalità silenziosa"
+            },
             "pan_status": {
                 "name": "Pentola"
             },

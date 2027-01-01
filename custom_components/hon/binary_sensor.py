@@ -35,6 +35,20 @@ BINARY_SENSORS: dict[str, tuple[HonBinarySensorEntityDescription, ...]] = {
     "WM": (
         CONNECTION,
         HonBinarySensorEntityDescription(
+            key="nightWashStatus",
+            name="Night Wash",
+            on_value=1,
+            icon="mdi:weather-night",
+            translation_key="night_wash_current",
+        ),
+        HonBinarySensorEntityDescription(
+            key="silentMode",
+            name="Silent Mode",
+            on_value=1,
+            icon="mdi:volume-off",
+            translation_key="silent_mode_current",
+        ),
+        HonBinarySensorEntityDescription(
             key="remoteCtrValid",
             name="Remote Control Enabled",
             on_value=1,
