@@ -1263,6 +1263,9 @@
             "programs": {
                 "name": "Programma attuale"
             },
+            "most_used_program": {
+                "name": "Programma più usato"
+            },
             "room_temperature": {
                 "name": "Temperatura ambiente"
             },

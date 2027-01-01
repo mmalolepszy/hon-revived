@@ -1319,6 +1319,9 @@
             "programs": {
                 "name": "Current program"
             },
+            "most_used_program": {
+                "name": "Most used program"
+            },
             "room_temperature": {
                 "name": "Room temperature"
             },

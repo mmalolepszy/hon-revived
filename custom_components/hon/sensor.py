@@ -8,6 +8,7 @@ from homeassistant.components.sensor import SensorEntity, SensorEntityDescriptio
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.core import HomeAssistant
 
 from . import wine_cellar
@@ -42,6 +43,8 @@ async def async_setup_entry(
                 if not _has_sensor(device, zone, description):
                     continue
                 entity = HonSensorEntity(hass, entry, device, description)
+                if name_key := description.name_translation_key:
+                    await entity.async_set_translated_name(name_key)
             elif isinstance(description, HonConfigSensorEntityDescription):
                 if description.key not in device.available_settings:
                     continue
@@ -66,6 +69,18 @@ def _has_sensor(
 
 class HonSensorEntity(HonEntity, SensorEntity):
     entity_description: HonSensorEntityDescription
+
+    async def async_set_translated_name(self, key: str) -> None:
+        """Use a separate name while retaining the existing state translations."""
+        translations = await async_get_translations(
+            self._hass, self._hass.config.language, "entity", {DOMAIN}
+        )
+        name = (
+            translations.get(f"component.{DOMAIN}.entity.sensor.{key}.name")
+            or self.entity_description.name
+        )
+        if isinstance(name, str):
+            self._attr_name = name
 
     @callback
     def _handle_coordinator_update(self, update: bool = True) -> None:

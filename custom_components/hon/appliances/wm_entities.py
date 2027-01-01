@@ -246,4 +246,14 @@ WM_SENSORS: tuple[
         native_unit_of_measurement=PERCENTAGE,
         translation_key="detergent_level",
     ),
+    HonSensorEntityDescription(
+        key="statistics.mostUsedPrograms",
+        name="Most used program",
+        icon="mdi:format-list-numbered",
+        translation_key="programs_wm",
+        name_translation_key="most_used_program",
+        exists_fn=lambda device: wm.most_used_program(device) is not None,
+        value_fn=wm.most_used_program,
+        attributes_fn=wm.program_usage_attributes,
+    ),
 )
