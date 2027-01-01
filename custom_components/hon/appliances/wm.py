@@ -3,6 +3,17 @@
 from pyhon.parameter.base import HonParameter
 
 
+def suggested_load(setting: HonParameter | None) -> float | None:
+    """Return the selected program's load limit when available."""
+    if setting is None or isinstance(setting.value, bool):
+        return None
+    try:
+        load = float(setting.value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return load if 0 < load < float("inf") else None
+
+
 def detergent_dose_percent(setting: HonParameter | None) -> int | None:
     """Detergent dose of the selected program, in % of the maximum dose.
 

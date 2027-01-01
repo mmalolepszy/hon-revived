@@ -1239,6 +1239,9 @@
             "delay_time": {
                 "name": "Utilizzo nelle ore notturne"
             },
+            "wash_dry_load_limit": {
+                "name": "Carico massimo consigliato per lavaggio e asciugatura"
+            },
             "suggested_load": {
                 "name": "Capacità di carico"
             },

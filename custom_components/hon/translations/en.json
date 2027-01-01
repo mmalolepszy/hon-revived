@@ -1295,6 +1295,9 @@
             "delay_time": {
                 "name": "Delay Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Suggested wash and dry load limit"
+            },
             "suggested_load": {
                 "name": "Load capacity"
             },
