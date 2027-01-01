@@ -144,6 +144,20 @@ SWITCHES: dict[str, tuple[SwitchEntityDescription, ...]] = {
             translation_key="extra_rinse_3",
         ),
         HonConfigSwitchEntityDescription(
+            key="startProgram.nightWashStatus",
+            name="Night Wash",
+            icon="mdi:weather-night",
+            translation_key="night_wash",
+            only_when_adjustable=True,
+        ),
+        HonConfigSwitchEntityDescription(
+            key="startProgram.silentMode",
+            name="Silent Mode",
+            icon="mdi:volume-off",
+            translation_key="silent_mode",
+            only_when_adjustable=True,
+        ),
+        HonConfigSwitchEntityDescription(
             key="startProgram.goodNight",
             name="Good Night",
             icon="mdi:weather-night",
