@@ -1237,7 +1237,7 @@
                 }
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Avvio ritardato"
             },
             "wash_dry_load_limit": {
                 "name": "Carico massimo consigliato per lavaggio e asciugatura"
@@ -2651,7 +2651,7 @@
                 "name": "Keep Fresh"
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Avvio ritardato"
             },
             "rapid_mode": {
                 "name": "Modalità rapida"
@@ -2831,7 +2831,7 @@
                 "name": "Temperatura"
             },
             "delay_time": {
-                "name": "Utilizzo nelle ore notturne"
+                "name": "Avvio ritardato"
             },
             "water_hard": {
                 "name": "Durezza acqua"
