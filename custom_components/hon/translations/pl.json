@@ -1266,6 +1266,9 @@
             "delay_time": {
                 "name": "Opóźniony Start"
             },
+            "wash_dry_load_limit": {
+                "name": "Maksymalny wsad prania z suszeniem"
+            },
             "suggested_load": {
                 "name": "Ładowność"
             },
