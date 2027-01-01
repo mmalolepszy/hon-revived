@@ -1248,6 +1248,9 @@
             "energy_label": {
                 "name": "Efficienza energetica"
             },
+            "remaining_rinses": {
+                "name": "Risciacqui residui"
+            },
             "det_dust": {
                 "name": "Dose consigliata di detersivo in polvere"
             },

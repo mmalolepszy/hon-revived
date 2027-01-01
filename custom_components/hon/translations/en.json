@@ -1304,6 +1304,9 @@
             "energy_label": {
                 "name": "Energy efficiency"
             },
+            "remaining_rinses": {
+                "name": "Remaining rinses"
+            },
             "det_dust": {
                 "name": "Suggested powder detergent dose"
             },
