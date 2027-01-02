@@ -7,13 +7,14 @@ import awscrt
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, aiohttp_client
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import (
+    APPLIANCES,
     CONF_INTEGRATION,
     CONF_REFRESH_TOKEN,
     DOMAIN,
@@ -32,6 +33,7 @@ try:
     from pyhon import Hon
 
     from . import wine_cellar
+    from .sensor_descriptions import SENSORS
 except ImportError as err:
     _pyhon_import_error = err
 
@@ -104,6 +106,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             CONF_INTEGRATION: INTEGRATION,
         },
     )
+
+    # pyhon loads the state parameters after an empty command response, but
+    # skips them on a command parsing error that a retry may never resolve.
+    for device in hon.appliances:
+        if (
+            device.appliance_type in SENSORS
+            and not device.commands
+            and device.attributes.get("parameters")
+        ):
+            await hon.close()
+            raise ConfigEntryNotReady(
+                f"No hOn commands available for {APPLIANCES[device.appliance_type]}"
+            )
 
     coordinator: DataUpdateCoordinator[dict[str, Any]] = DataUpdateCoordinator(
         hass, _LOGGER, name=DOMAIN
