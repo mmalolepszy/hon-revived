@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
-from pyhon import log
+from pyhon import Hon, log
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -18,6 +18,8 @@ from custom_components.hon.const import (
     DOMAIN,
     INTEGRATION,
 )
+from tests.conftest import FakeHon, entity_id, make_appliance
+from tests.wine_cellar_data import FakeApi
 
 
 async def test_setup_marks_existing_entry(hass: HomeAssistant) -> None:
@@ -47,6 +49,54 @@ async def test_setup_marks_existing_entry(hass: HomeAssistant) -> None:
         assert await hass.config_entries.async_unload(entry.entry_id)
     hon.close.assert_awaited_once()
     assert DOMAIN not in hass.data
+
+
+@pytest.mark.parametrize("appliance_type", ["TD", "AC"])
+async def test_setup_retries_on_empty_commands(
+    hass: HomeAssistant, appliance_type: str
+) -> None:
+    api = FakeApi(
+        state={"machMode": "0"},
+        appliance={
+            "applianceTypeName": appliance_type,
+            "macAddress": "00-00-00-00-00-01",
+        },
+    )
+    with patch.object(api, "load_commands", return_value={}):
+        hon = FakeHon([await make_appliance(api)])
+    data = {CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=data[CONF_EMAIL], data=data)
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.hon.Hon", return_value=hon),
+        patch.object(hass.config_entries, "async_forward_entry_setups") as forward,
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.data[CONF_REFRESH_TOKEN] == hon.api.auth.refresh_token
+    assert hon.closed
+    assert DOMAIN not in hass.data
+    forward.assert_not_awaited()
+
+
+async def test_setup_keeps_other_appliances_after_command_parse_error(
+    hass: HomeAssistant, hon: FakeHon
+) -> None:
+    # pyhon keeps the appliance but skips loading its attributes on a parse error.
+    dryer = {"applianceTypeName": "TD", "macAddress": "00-00-00-00-00-01"}
+    api = FakeApi(state={"machMode": "0"}, appliance=dryer)
+    client = Hon()
+    with patch.object(api, "load_commands", side_effect=ValueError):
+        # pylint: disable-next=protected-access
+        await client._create_appliance(dryer, api)  # type: ignore[arg-type]
+    hon.appliances += client.appliances
+    data = {CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=data[CONF_EMAIL], data=data)
+    entry.add_to_hass(hass)
+    with patch("custom_components.hon.Hon", return_value=hon):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entity_id(hass, "button", "_create_data_archive")
+    assert await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_awscrt_upgraded_while_loaded_needs_restart(hass: HomeAssistant) -> None:
