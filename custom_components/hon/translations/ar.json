@@ -2611,6 +2611,9 @@
             },
             "hood": {
                 "name": "شفّاط"
+            },
+            "night_wash": {
+                "name": "غسيل ليلي"
             }
         },
         "binary_sensor": {
@@ -2691,6 +2694,12 @@
             },
             "filter_replacement": {
                 "name": "Filter replacement"
+            },
+            "remote_control_enabled": {
+                "name": "تشغيل جهاز التحكم عن بُعد"
+            },
+            "night_wash": {
+                "name": "غسيل ليلي"
             }
         },
         "button": {

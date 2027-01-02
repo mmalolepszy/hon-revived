@@ -2701,6 +2701,9 @@
             },
             "hood": {
                 "name": "Απορροφητήρας"
+            },
+            "night_wash": {
+                "name": "Ολονύκτιος κύκλος"
             }
         },
         "binary_sensor": {
@@ -2781,6 +2784,15 @@
             },
             "filter_replacement": {
                 "name": "Αντικατάσταση φίλτρου"
+            },
+            "remote_control_enabled": {
+                "name": "Τηλεχειριστήριο ενεργοποιημένο"
+            },
+            "night_wash": {
+                "name": "Ολονύκτιος κύκλος"
+            },
+            "silent_mode": {
+                "name": "Αθόρυβη λειτουργία"
             }
         },
         "button": {

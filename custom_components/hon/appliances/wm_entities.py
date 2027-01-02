@@ -58,6 +58,27 @@ WM_SENSORS: tuple[
         translation_key="cycles_total",
     ),
     HonSensorEntityDescription(
+        key="temp0to30",
+        name="Wash Cycles at 0–30 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_0_30",
+    ),
+    HonSensorEntityDescription(
+        key="temp40",
+        name="Wash Cycles at 40 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_40",
+    ),
+    HonSensorEntityDescription(
+        key="temp60to90",
+        name="Wash Cycles at 60–90 °C",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:thermometer",
+        translation_key="temperature_usage_60_90",
+    ),
+    HonSensorEntityDescription(
         key="currentElectricityUsed",
         name="Current Electricity Used",
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -196,6 +217,12 @@ WM_SENSORS: tuple[
         option_list=const.STAIN_TYPES,
     ),
     HonSensorEntityDescription(
+        key="remainingRinseIterations",
+        name="Remaining Rinses",
+        icon="mdi:water-sync",
+        translation_key="remaining_rinses",
+    ),
+    HonSensorEntityDescription(
         key="remainingMainWashTime",
         name="Remaining Main Wash Time",
         icon="mdi:timer-sand",
@@ -217,5 +244,15 @@ WM_SENSORS: tuple[
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
         translation_key="detergent_level",
+    ),
+    HonSensorEntityDescription(
+        key="statistics.mostUsedPrograms",
+        name="Most used program",
+        icon="mdi:format-list-numbered",
+        translation_key="programs_wm",
+        name_translation_key="most_used_program",
+        exists_fn=lambda device: wm.most_used_program(device) is not None,
+        value_fn=wm.most_used_program,
+        attributes_fn=wm.program_usage_attributes,
     ),
 )

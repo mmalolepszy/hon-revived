@@ -2703,6 +2703,9 @@
             },
             "hood": {
                 "name": "Aspirator"
+            },
+            "night_wash": {
+                "name": "Noćni ciklus"
             }
         },
         "binary_sensor": {
@@ -2783,6 +2786,15 @@
             },
             "filter_replacement": {
                 "name": "Zamena filtera"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje uključeno"
+            },
+            "night_wash": {
+                "name": "Noćni ciklus"
+            },
+            "silent_mode": {
+                "name": "Tihi režim"
             }
         },
         "button": {

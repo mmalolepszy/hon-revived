@@ -1237,7 +1237,7 @@
                 }
             },
             "delay_time": {
-                "name": "S funkcijo Zamik vklopa je možno odložiti začetek sušilnega cikla od 1 do 24 ur. Na zaslonu se prikaže izbrana zakasnitev. Da bi videli kako se zmanjšuje iz ure v uro, pritisnite ZAČETEK. Na ta način bo perilo suho takrat, ko boste to želeli, in zagnali cikel, ko vam to najbolj ustreza, celo ponoči."
+                "name": "Zamik vklopa"
             },
             "suggested_load": {
                 "name": "Zmogljivost pranja"
@@ -2636,7 +2636,7 @@
                 "name": "Keep Fresh"
             },
             "delay_time": {
-                "name": "S funkcijo Zamik vklopa je možno odložiti začetek sušilnega cikla od 1 do 24 ur. Na zaslonu se prikaže izbrana zakasnitev. Da bi videli kako se zmanjšuje iz ure v uro, pritisnite ZAČETEK. Na ta način bo perilo suho takrat, ko boste to želeli, in zagnali cikel, ko vam to najbolj ustreza, celo ponoči."
+                "name": "Zamik vklopa"
             },
             "rapid_mode": {
                 "name": "Hitri način"
@@ -2783,6 +2783,12 @@
             },
             "filter_replacement": {
                 "name": "Menjava filtra"
+            },
+            "remote_control_enabled": {
+                "name": "Daljinsko upravljanje vklopljeno"
+            },
+            "silent_mode": {
+                "name": "Tihi način"
             }
         },
         "button": {
@@ -2804,7 +2810,7 @@
                 "name": "Temperatura"
             },
             "delay_time": {
-                "name": "S funkcijo Zamik vklopa je možno odložiti začetek sušilnega cikla od 1 do 24 ur. Na zaslonu se prikaže izbrana zakasnitev. Da bi videli kako se zmanjšuje iz ure v uro, pritisnite ZAČETEK. Na ta način bo perilo suho takrat, ko boste to želeli, in zagnali cikel, ko vam to najbolj ustreza, celo ponoči."
+                "name": "Zamik vklopa"
             },
             "water_hard": {
                 "name": "Trdota vode"

@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from homeassistant.components.sensor import SensorStateClass
 from pyhon.attributes import HonAttribute
 from pyhon.commands import HonCommand
 from pyhon.parameter.fixed import HonParameterFixed
@@ -201,6 +202,25 @@ def test_config_sensor_value_fn_gets_the_setting() -> None:
     assert sensor.native_value == 75
 
 
+@pytest.mark.parametrize(
+    ("reported", "expected"), [("12", 12), ("1.5", 1.5), ("", 0), ("TBD", None)]
+)
+def test_config_sensor_with_state_class_reports_a_number(
+    reported: str, expected: float | None
+) -> None:
+    key = "startProgram.liquidDetergentDose"
+    appliance = device()
+    appliance.settings[key] = SimpleNamespace(value=reported)
+    sensor_description = description(
+        HonConfigSensorEntityDescription,
+        key,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=None,
+    )
+    sensor = entity(HonConfigSensorEntity, appliance, sensor_description)
+    assert sensor.native_value == expected
+
+
 # Troubleshooting entries as the hOn cloud lists them for a Haier washer
 TROUBLESHOOTING = [
     {"errorCode": "8", "title": "TROUBLESHOOTING:HAIER:WM.959.F7:TITLE"},
@@ -271,3 +291,12 @@ def test_every_error_sensor_decodes_the_errors(profile: str) -> None:
             assert isinstance(sensor_description, HonSensorEntityDescription)
             assert sensor_description.value_fn is error_value
             assert sensor_description.attributes_fn is error_attributes
+
+
+@pytest.mark.parametrize(
+    ("level", "expected"), [(0, "no_dry"), ("11", "no_dry"), (6, None), ("6", None)]
+)
+def test_reported_dry_level(level: int | str, expected: str | None) -> None:
+    dry_level = next(item for item in SENSORS["WD"] if item.key == "dryLevel")
+    sensor = entity(HonSensorEntity, device(dryLevel=level), dry_level)
+    assert sensor.native_value == expected

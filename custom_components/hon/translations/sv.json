@@ -2684,6 +2684,9 @@
             },
             "hood": {
                 "name": "Spisfläkt"
+            },
+            "night_wash": {
+                "name": "Nattvätt"
             }
         },
         "binary_sensor": {
@@ -2764,6 +2767,15 @@
             },
             "filter_replacement": {
                 "name": "Filterbyte"
+            },
+            "remote_control_enabled": {
+                "name": "Fjärrkontroll på"
+            },
+            "night_wash": {
+                "name": "Nattvätt"
+            },
+            "silent_mode": {
+                "name": "Tyst läge"
             }
         },
         "button": {
